@@ -2,25 +2,67 @@ import { useState, useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import BrandMark from "./BrandMark";
+import { getCategoryBySlug } from "../../data/categories";
+import { useAuth } from "../../context/AuthContext";
+import { useEventPlans, planBelongsToUser } from "../../context/EventPlansContext";
+
+const isAdminRole = (r) => r === "admin" || r === "organizer";
 
 export default function Navbar() {
   const { pathname } = useLocation();
+  const { user, logout } = useAuth();
+  const { plans } = useEventPlans();
   const isHome = pathname === "/";
+  const portalSlug = pathname.startsWith("/category/")
+    ? pathname.slice("/category/".length)
+    : null;
+  const isPortal = !!portalSlug && !!getCategoryBySlug(portalSlug);
   const [scrolled, setScrolled] = useState(false);
+  const [portalDone, setPortalDone] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const isAdmin = !!user && isAdminRole(user.role);
+  const pendingCount = user
+    ? plans.filter(
+        (p) =>
+          planBelongsToUser(p, user) && (p.status || "pending") === "pending"
+      ).length
+    : 0;
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 56);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 56);
+
+      // On category portals, keep the transparent hero navbar for the whole
+      // video intro — the solid bar appears only once the video has finished
+      // (75% of the runway) and the reveal content is on screen.
+      if (isPortal) {
+        const portal = document.querySelector(".cat-portal");
+        if (portal) {
+          const range = portal.offsetHeight - window.innerHeight;
+          const progress = range > 0 ? -portal.getBoundingClientRect().top / range : 0;
+          setPortalDone(progress >= 0.75);
+        } else {
+          setPortalDone(false);
+        }
+      } else {
+        setPortalDone(false);
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [pathname]);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname, isPortal]);
 
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
 
-  const useHeroStyle = isHome && !scrolled;
+  const useHeroStyle = isPortal ? !portalDone : isHome && !scrolled;
 
   return (
     <>
@@ -40,7 +82,51 @@ export default function Navbar() {
           <nav className="nav-group-right" aria-label="Primary Right Navigation">
             <NavLink to="/about" className="nav-link">About</NavLink>
             <NavLink to="/contact" className="nav-link">Contact</NavLink>
-            <NavLink to="/login" className="nav-link">Account</NavLink>
+            {user ? (
+              <>
+                {isAdmin ? (
+                  <NavLink to="/admin" className="nav-link">Dashboard</NavLink>
+                ) : (
+                  <NavLink to="/notifications" className="nav-link">
+                    Notifications
+                    {pendingCount > 0 && (
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          minWidth: 17,
+                          height: 17,
+                          padding: "0 5px",
+                          marginLeft: 6,
+                          borderRadius: 999,
+                          background: "var(--coral)",
+                          color: "#fff",
+                          fontSize: 10.5,
+                          fontWeight: 700,
+                          lineHeight: 1
+                        }}
+                      >
+                        {pendingCount}
+                      </span>
+                    )}
+                  </NavLink>
+                )}
+                <button
+                  type="button"
+                  className="nav-link"
+                  onClick={() => logout()}
+                  style={{ background: "none", border: "none", padding: 0, cursor: "pointer", font: "inherit" }}
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/auth" className="nav-link">Login</NavLink>
+                <NavLink to="/auth?role=admin" className="nav-link">Admin</NavLink>
+              </>
+            )}
           </nav>
 
           <button
@@ -70,7 +156,29 @@ export default function Navbar() {
           <NavLink to="/saved-events">Saved Events</NavLink>
           <NavLink to="/about">About</NavLink>
           <NavLink to="/contact">Contact</NavLink>
-          <NavLink to="/login">Login</NavLink>
+          {user ? (
+            <>
+              {isAdmin ? (
+                <NavLink to="/admin">Dashboard</NavLink>
+              ) : (
+                <NavLink to="/notifications">
+                  Notifications{pendingCount > 0 ? ` (${pendingCount})` : ""}
+                </NavLink>
+              )}
+              <button
+                type="button"
+                onClick={() => logout()}
+                style={{ background: "none", border: "none", padding: 0, cursor: "pointer", font: "inherit", color: "inherit" }}
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/auth">Login</NavLink>
+              <NavLink to="/auth?role=admin">Admin Login</NavLink>
+            </>
+          )}
         </div>
       )}
     </>

@@ -21,14 +21,14 @@ const PASTEL_EXPERIENCES = [
     title: "Weddings",
     desc: "Floral arches, twilight tablescapes, and seasonal tasting menus layered with warmth.",
     tone: "tile-lime",
-    to: "/events?category=Weddings"
+    to: "/category/weddings"
   },
   {
     kicker: "03 · Curated Summits",
     title: "Corporate Events",
     desc: "Founders dinners, product launches, and leadership offsites tailored for you.",
     tone: "tile-sky",
-    to: "/events?category=Corporate+Events"
+    to: "/category/corporate"
   },
   {
     kicker: "04 · Bespoke Service",
@@ -42,14 +42,14 @@ const PASTEL_EXPERIENCES = [
     title: "Concerts",
     desc: "Twilight concerts, indie music stages, and open-air art markets worth remembering.",
     tone: "tile-butter",
-    to: "/events?category=Concerts"
+    to: "/category/concerts"
   },
   {
     kicker: "06 · Milestone Toasts",
     title: "Birthdays",
     desc: "Botanical cake styling, pressed flowers, and cozy glass-pavilion brunch celebrations.",
     tone: "tile-lilac",
-    to: "/events?category=Birthdays"
+    to: "/category/birthdays"
   }
 ];
 

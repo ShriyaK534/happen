@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -13,8 +14,11 @@ import {
   ConciergeBell
 } from "lucide-react";
 import { EVENTS } from "../data/events";
+import { getCategorySlug } from "../data/categories";
 import { formatINR } from "../utils/formatCurrency";
 import { useSavedEvents } from "../hooks/useSavedEvents";
+import { useEventPlans } from "../context/EventPlansContext";
+import { useAuth } from "../context/AuthContext";
 import EventEstimator from "../components/events/EventEstimator";
 import Reveal from "../components/common/Reveal";
 
@@ -37,6 +41,52 @@ export default function EventDetails() {
   const { eventId } = useParams();
   const event = EVENTS.find((e) => e.id === eventId);
   const { isSaved, toggleSave } = useSavedEvents();
+  const { addPlan } = useEventPlans();
+  const { user } = useAuth();
+  const [packageSent, setPackageSent] = useState(false);
+
+  // Selecting a package notifies the admin — further booking flow comes later.
+  const handleBookPackage = () => {
+    if (packageSent || !event) return;
+    addPlan({
+      // Customer preference details the admin reviews
+      customer: {
+        id: user?.id || null,
+        name: user?.name || "Guest",
+        email: user?.email || "",
+        role: user?.role || "guest"
+      },
+      customerName: user?.name || "Guest",
+      customerEmail: user?.email || "",
+      eventId: event.id,
+      eventTitle: event.title,
+      category: event.category,
+      priceLabel: event.priceLabel,
+      organizer: event.organizer,
+      event: {
+        id: event.id,
+        title: event.title,
+        category: event.category,
+        description: event.description,
+        image: event.image,
+        location: event.location,
+        organizer: event.organizer,
+        displayDate: event.displayDate,
+        priceLabel: event.priceLabel,
+        venue: {
+          name: event.venue?.name,
+          address: event.venue?.address,
+          capacity: event.venue?.capacity,
+          parking: event.venue?.parking
+        },
+        theme: {
+          name: event.theme?.name,
+          concept: event.theme?.concept
+        }
+      }
+    });
+    setPackageSent(true);
+  };
 
   if (!event) {
     return (
@@ -89,23 +139,21 @@ export default function EventDetails() {
               </h1>
               <p style={{ color: "var(--ink-muted)", marginBottom: 18 }}>{event.description}</p>
               <p style={{ fontSize: 14.5, marginBottom: 6, display: "flex", gap: 8, alignItems: "center" }}>
-                <CalendarDays size={15} strokeWidth={1.8} aria-hidden="true" />
-                <strong>Date &amp; Time:</strong> {event.displayDate}
-              </p>
-              <p style={{ fontSize: 14.5, marginBottom: 6, display: "flex", gap: 8, alignItems: "center" }}>
                 <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
                 <strong>Location:</strong> {event.location}
               </p>
-              <p style={{ fontSize: 14.5, marginBottom: 6 }}>
+              <p style={{ fontSize: 14.5, marginBottom: 24 }}>
                 <strong>Organizer:</strong> {event.organizer}
               </p>
-              <p style={{ fontSize: 14.5, marginBottom: 24 }}>
-                <strong>Tickets:</strong> {event.priceLabel}
-              </p>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-                <Link to={`/book/${event.id}`} className="btn-plum">
-                  Book Tickets ({event.priceLabel})
-                </Link>
+                <button
+                  type="button"
+                  className="btn-plum"
+                  onClick={handleBookPackage}
+                  disabled={packageSent}
+                >
+                  {packageSent ? "Package Sent ✓" : "Book Package"}
+                </button>
                 <button
                   type="button"
                   className="btn-outline"
@@ -116,6 +164,19 @@ export default function EventDetails() {
                   {saved ? "Saved" : "Save Event"}
                 </button>
               </div>
+              {packageSent && (
+                <p
+                  style={{
+                    marginTop: 14,
+                    fontSize: 13.5,
+                    lineHeight: 1.6,
+                    color: "var(--plum-deep)"
+                  }}
+                >
+                  ✓ Package selected — the admin has been notified and will
+                  reach out with the package details.
+                </p>
+              )}
             </div>
           </div>
 
@@ -328,10 +389,22 @@ export default function EventDetails() {
               borderTop: "1px solid var(--hairline)"
             }}
           >
-            <Link to={`/book/${event.id}`} className="btn-plum">
-              Book Tickets ({event.priceLabel})
-            </Link>
-            <Link to={`/events?category=${encodeURIComponent(event.category)}`} className="btn-outline">
+            <button
+              type="button"
+              className="btn-plum"
+              onClick={handleBookPackage}
+              disabled={packageSent}
+            >
+              {packageSent ? "Package Sent ✓" : "Book Package"}
+            </button>
+            <Link
+              to={
+                getCategorySlug(event.category)
+                  ? `/category/${getCategorySlug(event.category)}`
+                  : `/events?category=${encodeURIComponent(event.category)}`
+              }
+              className="btn-outline"
+            >
               More {event.category}
             </Link>
             <Link to="/plan-event" className="btn-outline">

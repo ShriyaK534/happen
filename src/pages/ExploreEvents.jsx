@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { EVENTS } from "../data/events";
+import { getCategorySlug } from "../data/categories";
 import EventCard from "../components/events/EventCard";
 
 const CATEGORY_BLURBS = {
@@ -83,16 +84,24 @@ export default function ExploreEvents() {
               onChange={(e) => setSearch(e.target.value)}
             />
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  className={`chip ${category === cat ? "active" : ""}`}
-                  onClick={() => handleCategoryChange(cat)}
-                >
-                  {cat}
-                </button>
-              ))}
+              {categories.map((cat) => {
+                const slug = getCategorySlug(cat);
+                const to =
+                  cat === "All"
+                    ? "/events"
+                    : slug
+                      ? `/category/${slug}`
+                      : `/events?category=${encodeURIComponent(cat)}`;
+                return (
+                  <Link
+                    key={cat}
+                    to={to}
+                    className={`chip ${category === cat ? "active" : ""}`}
+                  >
+                    {cat}
+                  </Link>
+                );
+              })}
             </div>
           </div>
 

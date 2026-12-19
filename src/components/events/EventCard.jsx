@@ -58,10 +58,7 @@ export default function EventCard({ event }) {
         <h3 className="event-card-title">{event.title}</h3>
         <p className="event-card-location">{event.location}</p>
         <div className="event-card-footer">
-          <strong style={{ color: event.isFree ? "#4C6240" : "var(--ink)" }}>
-            {event.priceLabel}
-          </strong>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13.5, color: "var(--plum)" }}>
+          <span style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 4, fontSize: 13.5, color: "var(--plum)" }}>
             View Event <ArrowUpRight size={15} />
           </span>
         </div>

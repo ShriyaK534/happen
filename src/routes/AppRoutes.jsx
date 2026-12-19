@@ -1,37 +1,82 @@
 import { Routes, Route } from "react-router-dom";
 import Home from "../pages/Home";
 import ExploreEvents from "../pages/ExploreEvents";
+import CategoryPage from "../pages/CategoryPage";
 import EventDetails from "../pages/EventDetails";
 import PlanEvent from "../pages/PlanEvent";
 import Booking from "../pages/Booking";
 import About from "../pages/About";
 import Contact from "../pages/Contact";
-import Login from "../pages/Login";
-import Signup from "../pages/Signup";
 import Dashboard from "../pages/Dashboard";
 import MyBookings from "../pages/MyBookings";
 import MyTickets from "../pages/MyTickets";
 import SavedEvents from "../pages/SavedEvents";
 import Profile from "../pages/Profile";
 import NotFound from "../pages/NotFound";
+import AuthPage from "../pages/AuthPage";
+import AdminDashboard from "../pages/AdminDashboard";
+import AdminRequestDetail from "../pages/AdminRequestDetail";
+import Notifications from "../pages/Notifications";
+import ProtectedAdminRoute from "../components/common/ProtectedAdminRoute";
+import RequireAuth from "../components/common/RequireAuth";
 
 export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/events" element={<ExploreEvents />} />
-      <Route path="/events/:eventId" element={<EventDetails />} />
-      <Route path="/plan-event" element={<PlanEvent />} />
-      <Route path="/book/:eventId" element={<Booking />} />
+      <Route
+        path="/events/:eventId"
+        element={
+          <RequireAuth>
+            <EventDetails />
+          </RequireAuth>
+        }
+      />
+      <Route path="/category/:slug" element={<CategoryPage />} />
+      <Route
+        path="/plan-event"
+        element={
+          <RequireAuth>
+            <PlanEvent />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/book/:eventId"
+        element={
+          <RequireAuth>
+            <Booking />
+          </RequireAuth>
+        }
+      />
       <Route path="/about" element={<About />} />
       <Route path="/contact" element={<Contact />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Signup />} />
+      <Route path="/login" element={<AuthPage />} />
+      <Route path="/signup" element={<AuthPage initialMode="signup" />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/my-bookings" element={<MyBookings />} />
       <Route path="/my-tickets" element={<MyTickets />} />
       <Route path="/saved-events" element={<SavedEvents />} />
       <Route path="/profile" element={<Profile />} />
+      <Route path="/auth" element={<AuthPage />} />
+      <Route path="/notifications" element={<Notifications />} />
+      <Route
+        path="/admin"
+        element={
+          <ProtectedAdminRoute>
+            <AdminDashboard />
+          </ProtectedAdminRoute>
+        }
+      />
+      <Route
+        path="/admin/requests/:planId"
+        element={
+          <ProtectedAdminRoute>
+            <AdminRequestDetail />
+          </ProtectedAdminRoute>
+        }
+      />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

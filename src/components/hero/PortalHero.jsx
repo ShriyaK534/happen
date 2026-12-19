@@ -142,22 +142,22 @@ const FANNED_CARDS = [
   {
     title: "Corporate Events",
     desc: "Founders dinners, product launches, and leadership offsites.",
-    to: "/events?category=Corporate+Events"
+    to: "/category/corporate"
   },
   {
     title: "Weddings",
     desc: "Layer botanical arches, candlelit tables, and seasonal menus.",
-    to: "/events?category=Weddings"
+    to: "/category/weddings"
   },
   {
     title: "Birthdays",
     desc: "Milestone parties and intimate celebrations, styled your way.",
-    to: "/events?category=Birthdays"
+    to: "/category/birthdays"
   },
   {
     title: "Concerts",
     desc: "Twilight concerts, campus nights, and open-air art markets.",
-    to: "/events?category=Concerts"
+    to: "/category/concerts"
   },
   {
     title: "Plan an Event",
@@ -326,6 +326,12 @@ export default function PortalHero() {
               </Link>
               <Link to="/plan-event" className="btn-glass">
                 Plan an Event
+              </Link>
+              <Link to="/auth" className="btn-glass">
+                Login
+              </Link>
+              <Link to="/auth?role=admin" className="btn-glass">
+                Admin Login
               </Link>
             </div>
           </div>
