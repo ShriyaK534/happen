@@ -1,3 +1,4 @@
+
 import { db } from "../../firebase/config";
 import {
   doc,
@@ -6,10 +7,14 @@ import {
   serverTimestamp
 } from "firebase/firestore";
 
-// Create a user profile
+// Create a customer profile
 export const createUserProfile = async (uid, userData) => {
-  await setDoc(doc(db, "users", uid), {
-    ...userData,
+  const userRef = doc(db, "users", uid);
+
+  await setDoc(userRef, {
+    uid,
+    name: userData.name,
+    email: userData.email,
     role: "customer",
     createdAt: serverTimestamp()
   });

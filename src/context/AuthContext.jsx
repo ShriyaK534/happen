@@ -1,94 +1,140 @@
-import { createContext, useContext, useEffect, useState } from "react";
 
-const AUTH_KEY = "happen_auth_user_v1";
-const USERS_KEY = "happen_mock_users_v1";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState
+} from "react";
+
+import {
+  onAuthStateChanged,
+  getIdTokenResult
+} from "firebase/auth";
+
+import { auth } from "../../firebase/config";
+
+import {
+  registerCustomer,
+  loginUser,
+  logoutUser
+} from "../services/authService";
+
+import {
+  getUserProfile
+} from "../services/userservices";
 
 const AuthContext = createContext(null);
 
+const ADMIN_ROLES = ["admin", "organizer"];
+
+/**
+ * Build the session user from the Firebase account, the Firestore profile
+ * and the Firebase custom claim.
+ *
+ * Trust model (Module 9):
+ *  - `claimAdmin` comes from a Firebase custom claim (set server-side only)
+ *    and is the production-grade admin signal.
+ *  - `profile.role` is kept for backwards compatibility with existing admin
+ *    accounts. Firestore rules prevent users from changing their own role,
+ *    so it can never be raised by the frontend.
+ */
+const buildSessionUser = async (firebaseUser, profile) => {
+  let claimAdmin = false;
+
+  try {
+    const token = await getIdTokenResult(firebaseUser);
+    claimAdmin = token?.claims?.admin === true;
+  } catch (error) {
+    console.warn("Could not read auth claims:", error);
+  }
+
+  const profileRole = profile?.role || "customer";
+  const role = claimAdmin ? "admin" : profileRole;
+
+  return {
+    id: firebaseUser.uid,
+    name: profile?.name || "",
+    email: firebaseUser.email,
+    role,
+    claimAdmin,
+    isAdmin: claimAdmin || ADMIN_ROLES.includes(profileRole)
+  };
+};
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem(AUTH_KEY);
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (user) {
-      localStorage.setItem(AUTH_KEY, JSON.stringify(user));
-    } else {
-      localStorage.removeItem(AUTH_KEY);
-    }
-  }, [user]);
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      try {
+        if (firebaseUser) {
+          const profile = await getUserProfile(firebaseUser.uid);
+          const sessionUser = await buildSessionUser(firebaseUser, profile);
+          setUser(sessionUser);
+        } else {
+          setUser(null);
+        }
+      } catch (error) {
+        console.error("Auth state error:", error);
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    });
 
-  const getStoredUsers = () => {
-    try {
-      return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
-    } catch {
-      return [];
-    }
-  };
+    return unsubscribe;
+  }, []);
 
-  // Swap this body with Firebase signInWithEmailAndPassword later
-  const login = async ({ email, password }) => {
-    const cleanEmail = email.trim().toLowerCase();
-    const users = getStoredUsers();
-    const found = users.find(
-      (u) => u.email === cleanEmail && u.password === password
+  const signup = async ({ name, email, password, role }) => {
+    // Public registration must never grant admin privileges.
+    if (role === "admin" || role === "organizer") {
+      throw new Error(
+        "Admin accounts must be created through an authorized process."
+      );
+    }
+
+    const firebaseUser = await registerCustomer(
+      name.trim(),
+      email.trim().toLowerCase(),
+      password
     );
 
-    if (!found) {
-      throw new Error("Invalid email or password.");
-    }
-
     const sessionUser = {
-      id: found.id,
-      name: found.name,
-      email: found.email,
-      role: found.role
-    };
-    setUser(sessionUser);
-    return sessionUser;
-  };
-
-  // Swap this body with Firebase createUserWithEmailAndPassword + Firestore write later
-  const signup = async ({ name, email, password, role = "organizer" }) => {
-    const cleanEmail = email.trim().toLowerCase();
-    const users = getStoredUsers();
-
-    if (users.some((u) => u.email === cleanEmail)) {
-      throw new Error("An account with this email already exists.");
-    }
-
-    const newUser = {
-      id: `USR-${Date.now()}`,
+      id: firebaseUser.uid,
       name: name.trim(),
-      email: cleanEmail,
-      password,
-      role
+      email: firebaseUser.email,
+      role: "customer",
+      claimAdmin: false,
+      isAdmin: false
     };
 
-    localStorage.setItem(USERS_KEY, JSON.stringify([...users, newUser]));
-
-    const sessionUser = {
-      id: newUser.id,
-      name: newUser.name,
-      email: newUser.email,
-      role: newUser.role
-    };
     setUser(sessionUser);
     return sessionUser;
   };
 
-  // Swap this body with Firebase signOut later
+  const login = async ({ email, password }) => {
+    const firebaseUser = await loginUser(
+      email.trim().toLowerCase(),
+      password
+    );
+
+    const profile = await getUserProfile(firebaseUser.uid);
+    const sessionUser = await buildSessionUser(firebaseUser, profile);
+
+    setUser(sessionUser);
+    return sessionUser;
+  };
+
   const logout = async () => {
+    await logoutUser();
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, signup, logout }}>
+    <AuthContext.Provider
+      value={{ user, login, signup, logout, loading }}
+    >
       {children}
     </AuthContext.Provider>
   );
@@ -96,6 +142,10 @@ export function AuthProvider({ children }) {
 
 export const useAuth = () => {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used inside AuthProvider");
+
+  if (!ctx) {
+    throw new Error("useAuth must be used inside AuthProvider");
+  }
+
   return ctx;
 };

@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { registerCustomer } from "../services/authService";
 
 export default function Signup() {
+  console.log("SIGNUP COMPONENT LOADED");
   const navigate = useNavigate();
 
   const [name, setName] = useState("");
@@ -15,8 +16,11 @@ export default function Signup() {
 
   const handleSignup = async (e) => {
     e.preventDefault();
+
+    console.log("SIGNUP BUTTON CLICKED");
     setError("");
 
+    // Validate passwords
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
@@ -30,17 +34,49 @@ export default function Signup() {
     try {
       setLoading(true);
 
-      await registerCustomer(name.trim(), email.trim(), password);
+      console.log("Calling Firebase registration...");
 
+      // Register user in Firebase Authentication
+      const result = await registerCustomer(
+        name.trim(),
+        email.trim(),
+        password
+      );
+
+      console.log("FIREBASE USER CREATED:", result.uid);
+
+      // Registration successful
       navigate("/");
+
     } catch (err) {
+      console.error("SIGNUP ERROR:", err.code, err.message);
+
       const messages = {
-        "auth/email-already-in-use": "This email is already registered.",
-        "auth/invalid-email": "Please enter a valid email address.",
-        "auth/weak-password": "Please choose a stronger password."
+        "auth/email-already-in-use":
+          "This email is already registered.",
+
+        "auth/invalid-email":
+          "Please enter a valid email address.",
+
+        "auth/weak-password":
+          "Please choose a stronger password.",
+
+        "auth/operation-not-allowed":
+          "Email and password sign-in is not enabled in Firebase.",
+
+        "auth/network-request-failed":
+          "Network error. Please check your internet connection.",
+
+        "auth/api-key-not-valid":
+          "Firebase API key is invalid. Check your Firebase configuration."
       };
 
-      setError(messages[err.code] || "Registration failed. Please try again.");
+      setError(
+        messages[err.code] ||
+        err.message ||
+        "Registration failed. Please try again."
+      );
+
     } finally {
       setLoading(false);
     }
@@ -77,9 +113,16 @@ export default function Signup() {
               Join Happen and start planning your next celebration.
             </p>
 
-            {error && <div className="auth-error">{error}</div>}
+            {error && (
+              <div className="auth-error" role="alert">
+                {error}
+              </div>
+            )}
 
-            <form className="auth-form" onSubmit={handleSignup}>
+            <form
+              className="auth-form"
+              onSubmit={handleSignup}
+            >
 
               <div className="auth-field">
                 <label htmlFor="signup-name">Full Name</label>
@@ -122,7 +165,9 @@ export default function Signup() {
               </div>
 
               <div className="auth-field">
-                <label htmlFor="signup-confirm">Confirm Password</label>
+                <label htmlFor="signup-confirm">
+                  Confirm Password
+                </label>
                 <input
                   id="signup-confirm"
                   className="input"
@@ -145,10 +190,11 @@ export default function Signup() {
             </form>
 
             <p className="auth-subtext" style={{ marginTop: "20px" }}>
-              Already have an account? <Link to="/login">Login</Link>
+              Already have an account?{" "}
+              <Link to="/login">Login</Link>
             </p>
-          </div>
 
+          </div>
         </div>
       </div>
     </section>
