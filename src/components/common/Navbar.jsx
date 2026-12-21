@@ -21,7 +21,7 @@ export default function Navbar() {
   const [portalDone, setPortalDone] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const isAdmin = !!user && isAdminRole(user.role);
+  const isAdmin = user?.isAdmin === true || isAdminRole(user?.role);
   const pendingCount = user
     ? plans.filter(
         (p) =>

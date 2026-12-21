@@ -8,6 +8,7 @@ import {
   query,
   orderBy,
   limit,
+  writeBatch,
   serverTimestamp
 } from "firebase/firestore";
 
@@ -95,9 +96,7 @@ export async function markNotificationRead(id) {
 
 export async function markNotificationsRead(ids) {
   const valid = (ids || []).filter(Boolean);
-  // Firestore batches support up to 500 operations — handled by callers
-  // for larger sets; the admin UI marks at most 60 at a time.
-  const { writeBatch } = await import("firebase/firestore");
+  // The admin UI marks at most the 60 streamed notifications at once.
   const batch = writeBatch(db);
 
   valid.slice(0, 500).forEach((id) => {

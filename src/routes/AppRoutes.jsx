@@ -15,7 +15,13 @@ import Profile from "../pages/Profile";
 import NotFound from "../pages/NotFound";
 import AuthPage from "../pages/AuthPage";
 import AdminDashboard from "../pages/AdminDashboard";
+import AdminRequests from "../pages/AdminRequests";
 import AdminRequestDetail from "../pages/AdminRequestDetail";
+import AdminCalendar from "../pages/AdminCalendar";
+import AdminCustomers from "../pages/AdminCustomers";
+import AdminCustomerProfile from "../pages/AdminCustomerProfile";
+import AdminReports from "../pages/AdminReports";
+import AdminNotifications from "../pages/AdminNotifications";
 import Notifications from "../pages/Notifications";
 import ProtectedAdminRoute from "../components/common/ProtectedAdminRoute";
 import RequireAuth from "../components/common/RequireAuth";
@@ -70,10 +76,58 @@ export default function AppRoutes() {
         }
       />
       <Route
+        path="/admin/requests"
+        element={
+          <ProtectedAdminRoute>
+            <AdminRequests />
+          </ProtectedAdminRoute>
+        }
+      />
+      <Route
         path="/admin/requests/:planId"
         element={
           <ProtectedAdminRoute>
             <AdminRequestDetail />
+          </ProtectedAdminRoute>
+        }
+      />
+      <Route
+        path="/admin/calendar"
+        element={
+          <ProtectedAdminRoute>
+            <AdminCalendar />
+          </ProtectedAdminRoute>
+        }
+      />
+      <Route
+        path="/admin/customers"
+        element={
+          <ProtectedAdminRoute>
+            <AdminCustomers />
+          </ProtectedAdminRoute>
+        }
+      />
+      <Route
+        path="/admin/customers/:uid"
+        element={
+          <ProtectedAdminRoute>
+            <AdminCustomerProfile />
+          </ProtectedAdminRoute>
+        }
+      />
+      <Route
+        path="/admin/reports"
+        element={
+          <ProtectedAdminRoute>
+            <AdminReports />
+          </ProtectedAdminRoute>
+        }
+      />
+      <Route
+        path="/admin/notifications"
+        element={
+          <ProtectedAdminRoute>
+            <AdminNotifications />
           </ProtectedAdminRoute>
         }
       />

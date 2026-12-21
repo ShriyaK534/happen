@@ -1,9 +1,21 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
-import { BellRing, ChevronDown, MapPin, Building2, Sparkles } from "lucide-react";
+import {
+  BellRing,
+  ChevronDown,
+  MapPin,
+  Building2,
+  Sparkles,
+  Wallet,
+  MessageSquare,
+  ClipboardList
+} from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useEventPlans, planBelongsToUser } from "../context/EventPlansContext";
 import { StatusChip, formatTime } from "./AdminDashboard";
+import RequestThread from "../components/admin/RequestThread";
+import { notifyModificationRequest } from "../services/eventRequestService";
+import { formatINR } from "../utils/formatCurrency";
 
 function PreferenceRow({ label, value }) {
   if (!value) return null;
@@ -31,6 +43,33 @@ export default function Notifications() {
   const { plans } = useEventPlans();
   const location = useLocation();
   const [openId, setOpenId] = useState(null);
+
+  // Modification request composer (Module 6/8).
+  const [modOpenId, setModOpenId] = useState(null);
+  const [modText, setModText] = useState("");
+  const [modSending, setModSending] = useState(false);
+  const [modError, setModError] = useState("");
+
+  const handleRequestModification = async (plan) => {
+    if (modSending || !modText.trim()) return;
+
+    try {
+      setModSending(true);
+      setModError("");
+
+      await notifyModificationRequest(plan.id, {
+        id: user?.id || "",
+        name: user?.name || user?.email || "Customer"
+      }, modText);
+
+      setModText("");
+      setModOpenId(null);
+    } catch (err) {
+      setModError(err.message || "Could not send your request.");
+    } finally {
+      setModSending(false);
+    }
+  };
 
   if (!user) {
     return <Navigate to="/auth" state={{ from: location.pathname }} replace />;
@@ -155,6 +194,19 @@ export default function Notifications() {
                               ⏳ Waiting for the admin&apos;s response…
                             </span>
                           )}
+                          {status === "changes_requested" && (
+                            <span
+                              style={{
+                                display: "block",
+                                marginTop: 6,
+                                fontSize: 13.5,
+                                color: "#7A5B12"
+                              }}
+                            >
+                              ✎ The admin requested a few changes — expand for
+                              details.
+                            </span>
+                          )}
                         </span>
                       </span>
 
@@ -224,6 +276,153 @@ export default function Notifications() {
                             {ev.description}
                           </p>
                         )}
+
+                        {/* ── Admin requested changes ─────────────── */}
+                        {status === "changes_requested" && p.modificationRequest && (
+                          <div
+                            style={{
+                              marginTop: 16,
+                              padding: "14px 16px",
+                              borderRadius: 14,
+                              background: "var(--pastel-butter)",
+                              fontSize: 14,
+                              lineHeight: 1.6,
+                              color: "#5E4708"
+                            }}
+                          >
+                            <strong style={{ display: "block", marginBottom: 4 }}>
+                              <ClipboardList size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />
+                              The admin requested changes
+                            </strong>
+                            {p.modificationRequest.note}
+                          </div>
+                        )}
+
+                        {/* ── Admin revised quotation (Module 5) ───── */}
+                        {p.adminQuote && (
+                          <div
+                            style={{
+                              marginTop: 16,
+                              padding: "16px 18px",
+                              borderRadius: 16,
+                              background: "var(--pastel-mint)",
+                              border: "1px solid rgba(47,74,40,0.18)"
+                            }}
+                          >
+                            <strong
+                              style={{
+                                display: "block",
+                                fontSize: 13,
+                                letterSpacing: "0.06em",
+                                textTransform: "uppercase",
+                                color: "#2F4A28",
+                                marginBottom: 10
+                              }}
+                            >
+                              <Wallet size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />
+                              Revised quotation from the admin
+                            </strong>
+
+                            <div style={{ display: "grid", gap: 6, fontSize: 14 }}>
+                              <span>Venue: <strong>{formatINR(p.adminQuote.venue)}</strong></span>
+                              <span>Catering: <strong>{formatINR(p.adminQuote.catering)}</strong></span>
+                              <span>Decoration: <strong>{formatINR(p.adminQuote.decoration)}</strong></span>
+                              <span>Services: <strong>{formatINR(p.adminQuote.services)}</strong></span>
+                              {Number(p.adminQuote.other) > 0 && (
+                                <span>Additional charges: <strong>{formatINR(p.adminQuote.other)}</strong></span>
+                              )}
+                              <span>Taxes: <strong>{formatINR(p.adminQuote.taxes)}</strong></span>
+                            </div>
+
+                            <div
+                              style={{
+                                fontFamily: "var(--font-display)",
+                                fontSize: 30,
+                                color: "#2F4A28",
+                                marginTop: 10
+                              }}
+                            >
+                              Revised Total: {formatINR(p.adminQuote.total)}
+                            </div>
+
+                            {p.estimate?.total > 0 && (
+                              <div style={{ fontSize: 13, color: "rgba(31,28,26,0.7)", marginTop: 4 }}>
+                                Your original estimate: {formatINR(p.estimate.total)}
+                              </div>
+                            )}
+
+                            {p.adminQuote.note && (
+                              <p style={{ fontSize: 13.5, lineHeight: 1.6, marginTop: 10, color: "#3E4A33" }}>
+                                <strong>Admin note:</strong> {p.adminQuote.note}
+                              </p>
+                            )}
+                          </div>
+                        )}
+
+                        {/* ── Conversation (Module 6) ──────────────── */}
+                        <div style={{ marginTop: 18 }}>
+                          <span className="section-label" style={{ marginBottom: 10, display: "block" }}>
+                            <MessageSquare size={12} style={{ verticalAlign: "-2px", marginRight: 5 }} />
+                            Messages about this request
+                          </span>
+                          <RequestThread
+                            planId={p.id}
+                            emptyHint="No messages yet. Write to the admin about this request — they will be notified."
+                          />
+                        </div>
+
+                        {/* ── Request a modification ────────────────── */}
+                        <div style={{ marginTop: 16 }}>
+                          {modOpenId === p.id ? (
+                            <div style={{ display: "grid", gap: 10 }}>
+                              <textarea
+                                className="textarea"
+                                rows={3}
+                                maxLength={400}
+                                placeholder="Describe the changes you would like the admin to reconsider…"
+                                value={modText}
+                                onChange={(e) => setModText(e.target.value)}
+                              />
+                              {modError && (
+                                <p role="alert" style={{ color: "#B42318", fontSize: 13.5 }}>
+                                  {modError}
+                                </p>
+                              )}
+                              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                                <button
+                                  type="button"
+                                  className="btn-plum"
+                                  style={{ padding: "9px 18px", fontSize: 13.5 }}
+                                  onClick={() => handleRequestModification(p)}
+                                  disabled={modSending || !modText.trim()}
+                                >
+                                  {modSending ? "Sending…" : "Send Modification Request"}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn-outline"
+                                  style={{ padding: "9px 18px", fontSize: 13.5 }}
+                                  onClick={() => {
+                                    setModOpenId(null);
+                                    setModText("");
+                                    setModError("");
+                                  }}
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              className="btn-outline"
+                              style={{ fontSize: 13, padding: "9px 16px" }}
+                              onClick={() => setModOpenId(p.id)}
+                            >
+                              <ClipboardList size={14} /> Request a Modification
+                            </button>
+                          )}
+                        </div>
 
                         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 16 }}>
                           <Link to={`/events/${ev.id || p.eventId}`} className="btn-outline" style={{ fontSize: 13, padding: "9px 16px" }}>

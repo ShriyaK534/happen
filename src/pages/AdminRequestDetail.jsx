@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -12,24 +12,18 @@ import {
   BellRing,
   Wallet,
   MessageSquare,
-  Send,
   ClipboardList,
   Users,
   UtensilsCrossed,
-  Palette,
   PartyPopper
 } from "lucide-react";
 
-import { useAuth } from "../context/AuthContext";
 import { useEventPlans } from "../context/EventPlansContext";
 import { StatusChip, formatTime } from "../components/admin/StatusChip";
 import AdminShell from "../components/admin/AdminShell";
 import ConfirmDialog from "../components/admin/ConfirmDialog";
+import RequestThread from "../components/admin/RequestThread";
 import { InlineSpinner, EmptyState } from "../components/admin/AdminUI";
-import {
-  subscribeToMessages,
-  sendRequestMessage
-} from "../services/eventRequestService";
 import { formatINR } from "../utils/formatCurrency";
 import { ADDITIONAL_SERVICES, DECORATION_OPTIONS } from "../data/services";
 
@@ -59,116 +53,6 @@ function SectionCard({ icon: Icon, title, tone, children, action }) {
         {action}
       </div>
       {children}
-    </div>
-  );
-}
-
-/* ── Message thread (Module 6) ─────────────────────────────────── */
-
-function RequestThread({ planId, plan }) {
-  const { user } = useAuth();
-  const [messages, setMessages] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
-
-  useEffect(() => {
-    setLoading(true);
-    const unsubscribe = subscribeToMessages(
-      planId,
-      (items) => {
-        setMessages(items);
-        setLoading(false);
-      },
-      () => {
-        setError("Could not load the conversation.");
-        setLoading(false);
-      }
-    );
-
-    return unsubscribe;
-  }, [planId]);
-
-  const isAdminSender = user?.isAdmin === true;
-
-  const sender = {
-    id: user?.id || "",
-    name: user?.name || user?.email || "Guest",
-    role: isAdminSender ? "admin" : "customer"
-  };
-
-  const handleSend = async (e) => {
-    e.preventDefault();
-    if (sending || !text.trim()) return;
-
-    try {
-      setSending(true);
-      setError("");
-      await sendRequestMessage(planId, { text, sender });
-      setText("");
-    } catch (err) {
-      setError(err.message || "Could not send the message.");
-    } finally {
-      setSending(false);
-    }
-  };
-
-  const customerName = plan.customer?.name || plan.customerName || "the customer";
-
-  return (
-    <div className="admin-thread">
-      <div className="admin-thread-list" aria-live="polite">
-        {loading ? (
-          <p className="admin-thread-empty">
-            <InlineSpinner /> Loading conversation…
-          </p>
-        ) : messages.length === 0 ? (
-          <p className="admin-thread-empty">
-            No messages yet. Start the conversation with {customerName} — they
-            will see it in their notifications.
-          </p>
-        ) : (
-          messages.map((m) => {
-            const fromAdmin = m.senderRole === "admin" || m.senderRole === "organizer";
-            const mine = fromAdmin === isAdminSender;
-
-            return (
-              <div
-                key={m.id}
-                className={`admin-bubble ${mine ? "is-mine" : "is-theirs"}`}
-              >
-                <div className="admin-bubble-head">
-                  <strong>{m.senderName || "Guest"}</strong>
-                  <span>{fromAdmin ? "Admin" : "Customer"}</span>
-                  <time>{formatTime(m.createdAt)}</time>
-                </div>
-                <p>{m.text}</p>
-              </div>
-            );
-          })
-        )}
-      </div>
-
-      {error && <p className="admin-form-error">{error}</p>}
-
-      <form className="admin-thread-compose" onSubmit={handleSend}>
-        <input
-          className="input"
-          placeholder={`Write a message about this request…`}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          maxLength={2000}
-          aria-label="Message"
-        />
-        <button
-          type="submit"
-          className="btn-plum"
-          disabled={sending || !text.trim()}
-        >
-          {sending ? <InlineSpinner /> : <Send size={15} />} Send
-        </button>
-      </form>
     </div>
   );
 }
@@ -231,6 +115,12 @@ function BudgetSection({ plan }) {
   };
 
   const money = (v) => formatINR(v || 0);
+
+  const quoteTime = plan.adminQuoteAt?.toMillis
+    ? plan.adminQuoteAt.toMillis()
+    : existing?.revisedAt?.toMillis
+      ? existing.revisedAt.toMillis()
+      : null;
 
   return (
     <div style={{ display: "grid", gap: 18 }}>
@@ -390,7 +280,7 @@ function BudgetSection({ plan }) {
 
         {existing && (
           <p className="admin-quote-stamp">
-            Last revised {formatTime(plan.adminQuoteAt || existing.revisedAt)}
+            Last revised {formatTime(quoteTime)}
             {existing.revisedBy ? ` by ${existing.revisedBy}` : ""}
           </p>
         )}
@@ -682,7 +572,11 @@ export default function AdminRequestDetail() {
             Messages with {customer.name || "the customer"}
           </h2>
         </div>
-        <RequestThread key={plan.id} planId={plan.id} plan={plan} />
+        <RequestThread
+          key={plan.id}
+          planId={plan.id}
+          emptyHint={`No messages yet. Start the conversation with ${customer.name || "the customer"} — they will see it in their notifications.`}
+        />
       </div>
 
       {/* ── Decision ───────────────────────────────────────── */}

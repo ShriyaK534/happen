@@ -76,7 +76,7 @@ const CHANGES_FILL = "#C9A227";
 
 export default function AdminDashboard() {
   const { user, logout } = useAuth();
-  const { plans, plansLoading, clearPlans } = useEventPlans();
+  const { plans, plansLoading } = useEventPlans();
   const { customers, loading: customersLoading } = useCustomers();
 
   const stats = computeRequestStats(plans, customers);

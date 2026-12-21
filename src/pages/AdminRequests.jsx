@@ -6,12 +6,14 @@ import {
   ChevronRight,
   ArrowUpDown,
   SlidersHorizontal,
+  Trash2,
   X
 } from "lucide-react";
 
 import { useEventPlans } from "../context/EventPlansContext";
 import AdminShell from "../components/admin/AdminShell";
 import { RowSkeleton, EmptyState } from "../components/admin/AdminUI";
+import ConfirmDialog from "../components/admin/ConfirmDialog";
 import { StatusChip, formatTime } from "../components/admin/StatusChip";
 import { planEstimatedValue } from "../utils/adminAnalytics";
 import { formatINR } from "../utils/formatCurrency";
@@ -26,12 +28,30 @@ const STATUS_FILTERS = [
 ];
 
 export default function AdminRequests() {
-  const { plans, plansLoading } = useEventPlans();
+  const { plans, plansLoading, clearPlans } = useEventPlans();
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState("newest");
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const [clearError, setClearError] = useState("");
+
+  const handleClearAll = async () => {
+    if (clearing) return;
+
+    try {
+      setClearing(true);
+      setClearError("");
+      await clearPlans();
+      setConfirmClear(false);
+    } catch (err) {
+      setClearError(err.message || "Could not clear the requests.");
+    } finally {
+      setClearing(false);
+    }
+  };
 
   // Categories come from live data plus the planner's known types.
   const categories = useMemo(() => {
@@ -171,9 +191,21 @@ export default function AdminRequests() {
         <span className="section-label">
           ✦ {filtered.length} Result{filtered.length === 1 ? "" : "s"}
         </span>
-        <span className="admin-filter-label">
-          <ArrowUpDown size={14} aria-hidden="true" />
-          {sort === "newest" ? "Newest first" : "Oldest first"}
+        <span style={{ display: "inline-flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+          <span className="admin-filter-label">
+            <ArrowUpDown size={14} aria-hidden="true" />
+            {sort === "newest" ? "Newest first" : "Oldest first"}
+          </span>
+          {plans.length > 0 && (
+            <button
+              type="button"
+              className="btn-outline admin-btn-danger"
+              onClick={() => setConfirmClear(true)}
+              style={{ padding: "8px 14px", fontSize: 13 }}
+            >
+              <Trash2 size={14} /> Clear all requests
+            </button>
+          )}
         </span>
       </div>
 
@@ -255,6 +287,24 @@ export default function AdminRequests() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmClear}
+        title="Clear all requests?"
+        message={`This permanently deletes all ${plans.length} event requests from Firestore, including their conversations. This cannot be undone.`}
+        confirmLabel="Delete everything"
+        tone="danger"
+        loading={clearing}
+        onCancel={() => {
+          if (!clearing) {
+            setConfirmClear(false);
+            setClearError("");
+          }
+        }}
+        onConfirm={handleClearAll}
+      >
+        {clearError && <p className="admin-form-error">{clearError}</p>}
+      </ConfirmDialog>
     </AdminShell>
   );
 }

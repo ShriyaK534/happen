@@ -1,0 +1,154 @@
+rules_version = '2';
+
+// ==========================================================================
+// HAPPEN — Cloud Firestore Security Rules
+//
+// Deploy with:  firebase deploy --only firestore:rules
+//
+// Design notes (Module 9):
+//  * Admin powers come from the Firebase custom claim `admin == true`
+//    (production) or the trusted `users/{uid}.role` field, which users can
+//    never raise themselves (role is frozen at creation as "customer").
+//  * Customers can only read their own requests and can never write
+//    admin-only fields (status, decisions, quotations).
+//  * No rule uses `allow read, write: if true`.
+//  * Existing customer registration keeps working: sign-up creates the
+//    users/{uid} document with role "customer".
+// ==========================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helpers ────────────────────────────────────────────────────────
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Production-grade admin signal: custom claim set server-side only.
+    function hasAdminClaim() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    // Trusted role stored on the profile. Users cannot change their own
+    // role (enforced in the users match below), so this is safe to read.
+    function hasAdminRole() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'organizer'];
+    }
+
+    function isAdmin() {
+      return hasAdminClaim() || hasAdminRole();
+    }
+
+    // ── Users (customer profiles) ──────────────────────────────────────
+    match /users/{uid} {
+      // Registration: users may create only their OWN profile,
+      // and only as a customer. Role/uid/email are locked down.
+      allow create: if isSelf(uid)
+        && request.resource.data.role == 'customer'
+        && request.resource.data.uid == uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.email is string
+        && request.resource.data.email == request.auth.token.email;
+
+      // Owners read their own profile; admins read every profile.
+      allow get, list: if isSelf(uid) || isAdmin();
+
+      // Owners may update safe fields only — never role, uid or email.
+      allow update: if isSelf(uid)
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email;
+
+      allow delete: if false;
+    }
+
+    // ── Event requests ─────────────────────────────────────────────────
+    match /eventPlans/{planId} {
+
+      function planCustomerId() {
+        return get(/databases/$(database)/documents/eventPlans/$(planId)).data.customerId;
+      }
+
+      function isPlanCustomer() {
+        return signedIn() && planCustomerId() == request.auth.uid;
+      }
+
+      // Customers see only their own requests; admins see everything.
+      // (resource.data works for both single reads and `where customerId
+      // == uid` queries, so no get() call is needed here.)
+      allow get, list: if isAdmin()
+        || (signedIn() && resource.data.customerId == request.auth.uid);
+
+      // Creating: signed-in customers only, always "pending", always their
+      // own customerId, and never with admin-only fields present.
+      allow create: if signedIn()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.customerId == request.auth.uid
+        && !('adminQuote' in request.resource.data)
+        && !('adminQuoteAt' in request.resource.data)
+        && !('decidedAt' in request.resource.data)
+        && !('modificationRequest' in request.resource.data)
+        && request.resource.data.keys().hasNo(['adminNote']);
+
+      // Updating: admin only (status decisions, quotations, modification
+      // requests). Customers cannot touch their own request documents,
+      // so they can never approve/reject or edit admin-only fields.
+      allow update: if isAdmin();
+
+      // Requests are cleared by admins in batches.
+      allow delete: if isAdmin();
+
+      // ── Request messages (conversation history) ──────────────────────
+      match /messages/{messageId} {
+        // Only the customer who owns the request and admins may read.
+        allow get, list: if isAdmin() || isPlanCustomer();
+
+        // Participants may append messages about this request.
+        allow create: if signedIn()
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.senderName is string
+          && request.resource.data.senderRole in ['customer', 'admin', 'organizer']
+          && (isAdmin() || isPlanCustomer());
+
+        // Conversation history is append-only.
+        allow update, delete: if false;
+      }
+    }
+
+    // ── Admin notifications (persist across refreshes) ─────────────────
+    match /adminNotifications/{notificationId} {
+      // Any signed-in user may raise a notification, but only with a
+      // valid, correctly shaped payload addressed to the admin.
+      allow create: if signedIn()
+        && request.resource.data.forRole == 'admin'
+        && request.resource.data.type in ['new_request', 'customer_message', 'modification_request']
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 140
+        && request.resource.data.body is string
+        && request.resource.data.body.size() <= 500
+        && request.resource.data.planId is string
+        && request.resource.data.actorId == request.auth.uid
+        && request.resource.data.read == false;
+
+      // Only admins read or mark notifications as read.
+      allow get, list, update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Fallback: nothing else in this project is exposed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
