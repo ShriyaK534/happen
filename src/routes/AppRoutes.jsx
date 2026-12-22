@@ -27,6 +27,10 @@ import InspirationBoard from "../pages/InspirationBoard";
 import MoodboardDetails from "../pages/MoodboardDetails";
 import AdminMoodboards from "../pages/AdminMoodboards";
 import AdminMoodboardDetail from "../pages/AdminMoodboardDetail";
+import DecorationBoard from "../pages/DecorationBoard";
+import DecorationDetails from "../pages/DecorationDetails";
+import DecorationBooking from "../pages/DecorationBooking";
+import AdminDecorationBookings from "../pages/AdminDecorationBookings";
 import ProtectedAdminRoute from "../components/common/ProtectedAdminRoute";
 import RequireAuth from "../components/common/RequireAuth";
 
@@ -44,6 +48,19 @@ export default function AppRoutes() {
         }
       />
       <Route path="/category/:slug" element={<CategoryPage />} />
+
+      {/* ── Decoration Board (decoration only, not event packages) ── */}
+      <Route path="/decoration-board" element={<DecorationBoard />} />
+      <Route path="/decoration-board/:decorationId" element={<DecorationDetails />} />
+      <Route
+        path="/decoration-board/:decorationId/book"
+        element={
+          <RequireAuth>
+            <DecorationBooking />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/plan-event"
         element={
@@ -141,6 +158,14 @@ export default function AppRoutes() {
         element={
           <ProtectedAdminRoute>
             <AdminNotifications />
+          </ProtectedAdminRoute>
+        }
+      />
+      <Route
+        path="/admin/decoration-bookings"
+        element={
+          <ProtectedAdminRoute>
+            <AdminDecorationBookings />
           </ProtectedAdminRoute>
         }
       />

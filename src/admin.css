@@ -1956,3 +1956,179 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ==========================================================================
+   DECORATION BOOKINGS — admin section
+   ========================================================================== */
+.deco-admin-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.deco-admin-cell img {
+  width: 46px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+  background: var(--surface-soft, #EFECE6);
+}
+.deco-admin-cell > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.deco-admin-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.deco-decide-btn {
+  padding: 7px 12px !important;
+  font-size: 12.5px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.deco-admin-actions .admin-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Detail modal */
+.deco-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  background: rgba(20, 16, 18, 0.58);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px 16px;
+  overflow-y: auto;
+}
+.deco-modal {
+  position: relative;
+  width: min(720px, 100%);
+  max-height: calc(100vh - 44px);
+  overflow-y: auto;
+  padding: 26px 28px 28px;
+  animation: decoModalIn 0.26s ease;
+}
+@keyframes decoModalIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.deco-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: none;
+  background: var(--surface-soft, #EFECE6);
+  color: var(--ink, #1F1C1A);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.deco-modal-close:hover { background: var(--pastel-blush, #F3CFD1); }
+
+.deco-modal-head {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 22px;
+  padding-right: 36px;
+}
+.deco-modal-head img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+.deco-modal-head h2 {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 26px;
+  font-weight: 400;
+  margin: 5px 0 9px;
+}
+.deco-modal-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--ink-soft, #7E756E);
+}
+.deco-modal-meta strong { color: var(--ink, #1F1C1A); font-size: 16px; }
+
+.deco-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.deco-modal-grid > div {
+  background: var(--surface-soft, #EFECE6);
+  border-radius: 12px;
+  padding: 11px 14px;
+}
+.deco-modal-grid dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft, #7E756E);
+  margin-bottom: 5px;
+}
+.deco-modal-grid dd { font-size: 14.5px; font-weight: 500; word-break: break-word; }
+.deco-modal-uid { font-size: 12px !important; color: var(--ink-soft, #7E756E); }
+
+.deco-modal-requirements,
+.deco-modal-decision {
+  border: 1px solid var(--hairline, rgba(31, 28, 26, 0.12));
+  border-radius: 14px;
+  padding: 15px 17px;
+  margin-bottom: 16px;
+}
+.deco-modal-requirements h3,
+.deco-modal-decision h3 {
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-soft, #7E756E);
+  margin-bottom: 8px;
+}
+.deco-modal-requirements p,
+.deco-modal-decision p { font-size: 14.5px; line-height: 1.65; color: var(--ink, #1F1C1A); }
+.deco-modal-decision p { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+.deco-modal-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+.deco-modal-actions .btn-plum,
+.deco-modal-actions .btn-outline {
+  padding: 12px 22px;
+  font-size: 14.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+@media (max-width: 720px) {
+  .deco-modal-head { flex-direction: column; align-items: flex-start; }
+  .deco-modal-grid { grid-template-columns: 1fr; }
+  .deco-admin-actions { justify-content: flex-start; }
+}

@@ -20,7 +20,8 @@ export const NOTIFICATION_TYPES = [
   "new_request",
   "customer_message",
   "modification_request",
-  "shared_board"
+  "shared_board",
+  "new_decoration_booking"
 ];
 
 /**

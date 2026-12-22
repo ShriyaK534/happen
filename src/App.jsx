@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { EventPlansProvider } from "./context/EventPlansContext";
+import { CartProvider } from "./context/CartContext";
 import Navbar from "./components/common/Navbar";
 import Footer from "./components/common/Footer";
 import ScrollProgressBar from "./components/common/ScrollProgressBar";
@@ -32,17 +33,19 @@ export default function App() {
   return (
     <AuthProvider>
       <EventPlansProvider>
-        <div className="app-shell">
-          <ScrollToTop />
-          <ScrollProgressBar />
-          <Navbar />
+        <CartProvider>
+          <div className="app-shell">
+            <ScrollToTop />
+            <ScrollProgressBar />
+            <Navbar />
 
-          <main key={pathname} className="page-enter">
-            <AppRoutes />
-          </main>
+            <main key={pathname} className="page-enter">
+              <AppRoutes />
+            </main>
 
-          <Footer />
-        </div>
+            <Footer />
+          </div>
+        </CartProvider>
       </EventPlansProvider>
     </AuthProvider>
   );

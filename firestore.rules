@@ -131,7 +131,7 @@ service cloud.firestore {
       // valid, correctly shaped payload addressed to the admin.
       allow create: if signedIn()
         && request.resource.data.forRole == 'admin'
-        && request.resource.data.type in ['new_request', 'customer_message', 'modification_request', 'shared_board']
+        && request.resource.data.type in ['new_request', 'customer_message', 'modification_request', 'shared_board', 'new_decoration_booking']
         && request.resource.data.title is string
         && request.resource.data.title.size() > 0
         && request.resource.data.title.size() <= 140
@@ -216,6 +216,48 @@ service cloud.firestore {
 
         allow delete: if isSelf(uid);
       }
+    }
+
+    // ── Decoration bookings (Decoration Board only) ───────────────────
+    //
+    // Independent from eventPlans / PlanEvent — decoration-only requests.
+    //  * Customers read ONLY their own bookings.
+    //  * Customers create their own bookings, always "pending", always
+    //    with their own customerId, and never with decision fields.
+    //  * Only admins (claim or frozen role) update status / decide —
+    //    customers can never approve or reject their own booking.
+    //  * The estimatedPrice stored on create is a display snapshot; the
+    //    real price is always confirmed by the admin at decision time.
+    match /decorationBookings/{bookingId} {
+
+      // Owner reads their own bookings; admins read every booking.
+      allow get, list: if isAdmin()
+        || (signedIn() && resource.data.customerId == request.auth.uid);
+
+      // Creating: signed-in customers only, always pending, always
+      // their own customerId, never with admin decision fields.
+      allow create: if signedIn()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() > 0
+        && request.resource.data.customerEmail is string
+        && request.resource.data.decorationId is string
+        && request.resource.data.decorationId.size() > 0
+        && request.resource.data.category is string
+        && request.resource.data.budgetLevel in ['low', 'moderate', 'high']
+        && request.resource.data.estimatedPrice is number
+        && request.resource.data.customerPhone is string
+        && request.resource.data.eventDate is string
+        && request.resource.data.eventLocation is string
+        && request.resource.data.guestCount is number
+        && !('decidedAt' in request.resource.data)
+        && !('decidedBy' in request.resource.data)
+        && !('adminNote' in request.resource.data);
+
+      // Admin-only decisions (approve / reject) and cleanup.
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
     }
 
     // ── Favourites (heart button) ──────────────────────────────────────

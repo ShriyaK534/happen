@@ -18,7 +18,7 @@ export default function ExploreEvents() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCat = searchParams.get("category") || "All";
   const [category, setCategory] = useState(initialCat);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(searchParams.get("q") || "");
   const categories = ["All", ...new Set(EVENTS.map((e) => e.category))];
 
   useEffect(() => {
@@ -26,6 +26,10 @@ export default function ExploreEvents() {
     if (paramCat && categories.includes(paramCat)) {
       setCategory(paramCat);
     }
+
+    // Deep-link support: /events?q=term (used by the navbar search).
+    const paramQ = searchParams.get("q") || "";
+    setSearch((current) => (current === paramQ ? current : paramQ));
   }, [searchParams]);
 
   const handleCategoryChange = (cat) => {
@@ -75,13 +79,33 @@ export default function ExploreEvents() {
 
       <section className="section">
         <div className="container">
+          {/* ── Single CTA to the Decoration Board ─────────────── */}
+          <Link to="/decoration-board" className="deco-cta-banner">
+            <div className="deco-cta-copy">
+              <span className="section-label">✦ Decoration Only</span>
+              <h2>Explore Decoration Only</h2>
+              <p>
+                12 decoration categories with Low, Moderate and High budgets —
+                booked on their own, separate from event packages.
+              </p>
+            </div>
+            <span className="btn-plum deco-cta-btn">Open Decoration Board</span>
+          </Link>
+
           <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", marginBottom: 32 }}>
             <input
               className="input"
               style={{ maxWidth: 340, background: "#FFFFFF" }}
               placeholder="Search by event name or city..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                const value = e.target.value;
+                setSearch(value);
+                const next = new URLSearchParams(searchParams);
+                if (value) next.set("q", value);
+                else next.delete("q");
+                setSearchParams(next, { replace: true });
+              }}
             />
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {categories.map((cat) => {

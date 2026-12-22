@@ -1,6 +1,7 @@
 const STATUS_STYLES = {
   pending: { background: "var(--pastel-lavender)", color: "var(--plum-deep)" },
   accepted: { background: "var(--pastel-mint)", color: "#2F4A28" },
+  approved: { background: "var(--pastel-mint)", color: "#2F4A28" },
   rejected: { background: "var(--pastel-blush)", color: "#8F342A" },
   changes_requested: { background: "var(--pastel-butter)", color: "#7A5B12" }
 };
@@ -8,6 +9,7 @@ const STATUS_STYLES = {
 const STATUS_LABELS = {
   pending: "Pending",
   accepted: "Accepted",
+  approved: "Approved",
   rejected: "Rejected",
   changes_requested: "Changes Requested"
 };

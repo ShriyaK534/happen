@@ -5,6 +5,7 @@ import {
   MessageSquare,
   ClipboardList,
   Images,
+  Sparkles,
   CheckCheck,
   ChevronRight
 } from "lucide-react";
@@ -18,7 +19,8 @@ const TYPE_META = {
   new_request: { icon: Inbox, tone: "var(--pastel-sky)", label: "New Request" },
   customer_message: { icon: MessageSquare, tone: "var(--pastel-lavender)", label: "Customer Message" },
   modification_request: { icon: ClipboardList, tone: "var(--pastel-butter)", label: "Modification" },
-  shared_board: { icon: Images, tone: "var(--pastel-mint)", label: "Shared Moodboard" }
+  shared_board: { icon: Images, tone: "var(--pastel-mint)", label: "Shared Moodboard" },
+  new_decoration_booking: { icon: Sparkles, tone: "var(--pastel-lime)", label: "Decoration Booking" }
 };
 
 export default function AdminNotifications() {
@@ -31,6 +33,12 @@ export default function AdminNotifications() {
 
     if (n.type === "shared_board" && n.actorId && n.planId) {
       navigate(`/admin/moodboards/${n.actorId}/${n.planId}`);
+      return;
+    }
+
+    // Decoration bookings live in their own collection + admin section.
+    if (n.type === "new_decoration_booking") {
+      navigate("/admin/decoration-bookings");
       return;
     }
 
