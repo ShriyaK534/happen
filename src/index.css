@@ -3332,3 +3332,237 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 @keyframes routeSpin {
   to { transform: rotate(360deg); }
 }
+
+/* ==========================================================================
+   Light editorial hero
+   Banner showcase on top, "Step Into Wonder" + actions below,
+   circular Enter button on the right.
+   ========================================================================== */
+/* Let the hero grow with the native-ratio banner instead of clipping it. */
+.portal-stage-light {
+  height: auto;
+  min-height: 100svh;
+  max-height: none;
+}
+.portal-stage-light .floral-layer {
+  position: relative;
+  inset: auto;
+  min-height: 100svh;
+}
+
+.hero-light-layer {
+  color: var(--ink);
+  background: #F6EAE6;
+}
+
+.hero-light-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% -10%, #FEFAF7 0%, #F8EFEA 46%, #F2DFD9 100%);
+}
+
+.hero-line-art {
+  position: absolute;
+  color: #7A4A57;
+  opacity: 0.09;
+  pointer-events: none;
+}
+.hero-line-art-right {
+  width: clamp(240px, 32vw, 440px);
+  right: -3%;
+  top: 26%;
+  transform: rotate(16deg);
+}
+.hero-line-art-left {
+  width: clamp(200px, 26vw, 360px);
+  left: -4%;
+  bottom: -8%;
+  transform: rotate(-16deg);
+}
+.hero-line-art-top {
+  width: clamp(160px, 18vw, 260px);
+  right: 18%;
+  top: -10%;
+  opacity: 0.06;
+  transform: rotate(40deg);
+}
+
+.hero-light-ui {
+  position: relative;
+  z-index: 6;
+  height: 100%;
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: clamp(96px, 12vh, 118px) clamp(20px, 4vw, 48px) clamp(48px, 7vh, 64px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(18px, 3vh, 32px);
+}
+
+.hero-showcase { width: 100%; }
+
+.hero-light-ui .glass-strip-title {
+  color: var(--ink);
+  text-shadow: none;
+  font-size: clamp(22px, 2vw, 30px);
+  margin-bottom: 12px;
+}
+
+/* The banner takes the full showcase width in this layout. */
+.hero-light-ui .hero-banner { max-width: none; }
+
+/* Match the frame to the uploaded banner artwork (1344 × 617) so the whole
+   picture is visible at its natural proportions. */
+.hero-light-ui .hero-banner-frame {
+  height: auto;
+  aspect-ratio: 1344 / 617;
+  border-radius: 18px;
+  border: 1px solid rgba(31, 28, 26, 0.08);
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 24px 60px rgba(85, 48, 62, 0.14);
+}
+
+/* Show the complete artwork; the blurred copy fills the few letterboxed
+   pixels of the slightly shorter sale/wedding banners. */
+.hero-light-ui .hero-banner-blur {
+  opacity: 1;
+  filter: blur(24px) brightness(0.98) saturate(1);
+}
+.hero-light-ui .hero-banner-slide img { object-fit: contain; }
+
+.hero-light-ui .hero-banner-arrow {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(31, 28, 26, 0.12);
+  color: var(--ink);
+  box-shadow: 0 8px 22px rgba(31, 28, 26, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.hero-light-ui .hero-banner-arrow:hover {
+  background: #FFFFFF;
+  color: var(--ink);
+}
+.hero-light-ui .hero-banner-dots { margin-top: 10px; }
+.hero-light-ui .hero-banner-dot {
+  border-color: rgba(31, 28, 26, 0.35);
+  background: rgba(31, 28, 26, 0.12);
+}
+.hero-light-ui .hero-banner-dot.is-active { background: var(--ink); }
+.hero-light-ui .hero-banner-dot:hover { background: rgba(31, 28, 26, 0.4); }
+
+.hero-lower {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(24px, 5vw, 72px);
+}
+
+.hero-light-ui .hero-left-copy {
+  max-width: 780px;
+  align-self: flex-start;
+}
+
+.hero-title-single {
+  font-size: clamp(44px, 5.6vw, 82px);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  margin-bottom: 14px;
+  color: var(--ink);
+  text-shadow: none;
+}
+
+/* Tight gap around the chevron: no literal spaces, just a small margin. */
+.hero-title-single .hero-chevron {
+  display: inline-block;
+  font-size: 0.5em;
+  margin: 0 0.16em;
+  vertical-align: 0.2em;
+  color: rgba(31, 28, 26, 0.48);
+}
+
+.hero-light-ui .hero-portal-sub {
+  max-width: 620px;
+  font-size: clamp(13.5px, 1.05vw, 15px);
+  line-height: 1.55;
+  color: rgba(31, 28, 26, 0.72);
+  text-shadow: none;
+  margin-bottom: 18px;
+}
+
+.hero-light-ui .hero-inline-actions { gap: 10px; }
+
+.hero-light-ui .btn-glass {
+  padding: 11px 24px;
+  font-size: 14px;
+  background: rgba(255, 255, 255, 0.66);
+  border-color: rgba(31, 28, 26, 0.32);
+  color: var(--ink);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.hero-light-ui .btn-glass:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #FFFFFF;
+}
+
+/* Center column no longer stretches: the ring sits beside the copy. */
+.hero-light-ui .hero-portal-gap {
+  height: auto;
+  padding: 0;
+  order: 0;
+  grid-column: auto;
+  flex-shrink: 0;
+}
+
+.hero-light-ui .enter-ring-btn {
+  width: 96px;
+  height: 96px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(31, 28, 26, 0.14);
+  box-shadow: 0 16px 40px rgba(85, 48, 62, 0.18);
+}
+.hero-light-ui .enter-ring-center {
+  width: 34px;
+  height: 34px;
+}
+
+.hero-sparkle {
+  position: absolute;
+  right: clamp(16px, 5vw, 72px);
+  bottom: 24%;
+  width: clamp(18px, 2vw, 28px);
+  color: rgba(255, 255, 255, 0.95);
+  filter: drop-shadow(0 2px 10px rgba(255, 255, 255, 0.65));
+  pointer-events: none;
+}
+
+.hero-light-layer .hero-scroll-pill { color: rgba(31, 28, 26, 0.66); }
+.hero-light-layer .hero-scroll-pill:hover { color: var(--ink); }
+
+@media (max-width: 1120px) {
+  .hero-light-ui { padding-top: 100px; }
+  .hero-lower { gap: 24px; }
+  .hero-light-ui .hero-left-copy { max-width: none; }
+}
+
+@media (max-width: 820px) {
+  .hero-light-ui {
+    padding: 98px 20px 44px;
+    gap: 22px;
+  }
+  .hero-light-ui .hero-banner-arrow { width: 30px; height: 30px; }
+  .hero-title-single { font-size: clamp(38px, 9vw, 56px); }
+  .hero-light-ui .hero-portal-sub { font-size: 13.5px; }
+  .hero-lower { flex-direction: column; align-items: flex-start; gap: 18px; }
+  .hero-light-ui .hero-portal-gap { align-self: center; }
+  .hero-light-ui .enter-ring-btn { width: 84px; height: 84px; }
+  .hero-light-ui .enter-ring-center { width: 30px; height: 30px; }
+  .hero-sparkle { display: none; }
+}

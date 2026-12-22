@@ -28,12 +28,10 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const cart = useCart();
 
-  const isHome = pathname === "/";
   const portalSlug = pathname.startsWith("/category/")
     ? pathname.slice("/category/".length)
     : null;
   const isPortal = !!portalSlug && !!getCategoryBySlug(portalSlug);
-  const [scrolled, setScrolled] = useState(false);
   const [portalDone, setPortalDone] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -46,8 +44,6 @@ export default function Navbar() {
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 56);
-
       // On category portals, keep the transparent hero navbar for the whole
       // video intro — the solid bar appears only once the video has finished
       // (75% of the runway) and the reveal content is on screen.
@@ -141,7 +137,9 @@ export default function Navbar() {
     return `${cat?.name || "Decoration"} Decor — ${budgetLabel(option.budgetLevel)} Budget`;
   };
 
-  const useHeroStyle = isPortal ? !portalDone : isHome && !scrolled;
+  // The home hero is light now, so the navbar uses its solid light style there.
+  // Only the full-bleed category portals still want the transparent hero bar.
+  const useHeroStyle = isPortal && !portalDone;
 
   const searchOverlay = searchOpen && (
     <div className="nav-overlay" onClick={() => setSearchOpen(false)}>
