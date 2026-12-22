@@ -1,6 +1,6 @@
 
-import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 
 import { useEventPlanner } from "../hooks/useEventPlanner";
 import { useEventPlans } from "../context/EventPlansContext";
@@ -37,6 +37,51 @@ export default function PlanEvent() {
     editRequirements,
     resetForm
   } = useEventPlanner();
+
+  // ── Inspiration Board brief hand-off ────────────────────────────
+  // MoodboardDetails navigates here with `state.inspirationBrief`; we
+  // prefill the planner once so the customer still reviews everything in
+  // the normal flow (submission stays a single addPlan path).
+  const location = useLocation();
+  const inspirationBrief = location.state?.inspirationBrief || null;
+  const [briefApplied, setBriefApplied] = useState(false);
+  const [briefDismissed, setBriefDismissed] = useState(false);
+
+  useEffect(() => {
+    if (!inspirationBrief || briefApplied) return;
+    setBriefApplied(true);
+
+    const brief = inspirationBrief;
+    if (brief.eventType) updateField("eventType", brief.eventType);
+    if (brief.boardName) updateField("eventName", brief.boardName);
+    if (brief.date) updateField("date", brief.date);
+    if (brief.location) updateField("location", brief.location);
+    if (brief.guests) updateField("guests", Number(brief.guests));
+
+    if (brief.budget) {
+      const max = Number(brief.budget) || 0;
+      updateField("maxBudget", max);
+      updateField("minBudget", Math.max(1000, Math.round((max * 0.7) / 1000) * 1000));
+    }
+
+    const palette = Array.isArray(brief.palette) && brief.palette.length
+      ? `\nColour palette: ${brief.palette.join(", ")}`
+      : "";
+    const requirements = [
+      brief.specialRequirements ? `Special requirements: ${brief.specialRequirements}` : "",
+      brief.notes ? `Moodboard notes: ${brief.notes}` : "",
+      palette.trim()
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    if (requirements) updateField("customRequirements", requirements);
+
+    // Bring the prefilled form into view.
+    const timer = setTimeout(() => scrollToForm(), 350);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inspirationBrief, briefApplied]);
 
   const scrollToForm = () => {
     formRef.current?.scrollIntoView({
@@ -109,6 +154,22 @@ export default function PlanEvent() {
 
         customRequirements:
           generatedPlan.customRequirements || "",
+
+        // Link this request back to the inspiration moodboard it came from
+        // (rendered in the admin request detail view).
+        ...(inspirationBrief
+          ? {
+              moodboardRef: {
+                boardId: inspirationBrief.boardId || "",
+                boardName: inspirationBrief.boardName || "",
+                imageCount: Number(inspirationBrief.imageCount) || 0,
+                palette: Array.isArray(inspirationBrief.palette)
+                  ? inspirationBrief.palette.slice(0, 8)
+                  : [],
+                generatedAt: inspirationBrief.generatedAt || ""
+              }
+            }
+          : {}),
 
         estimate: {
           venue: Number(eventEstimate.venue) || 0,
@@ -518,6 +579,41 @@ export default function PlanEvent() {
       </section>
 
       <section className="section" ref={formRef}>
+        {inspirationBrief && !briefDismissed && (
+          <div className="container" style={{ marginBottom: 26 }}>
+            <div
+              className="card"
+              role="status"
+              style={{
+                display: "flex",
+                alignItems: "flex-start",
+                gap: 14,
+                justifyContent: "space-between",
+                borderLeft: "4px solid var(--plum)",
+                background: "var(--pastel-lavender)"
+              }}
+            >
+              <div>
+                <strong style={{ display: "block", marginBottom: 4 }}>
+                  Moodboard brief applied — “{inspirationBrief.boardName}”
+                </strong>
+                <span style={{ fontSize: 14, color: "var(--ink-muted)" }}>
+                  Event type, date, location, guests, budget, palette and notes from your
+                  inspiration board are prefilled below. Review, adjust anything, then generate
+                  your plan as usual.
+                </span>
+              </div>
+              <button
+                type="button"
+                className="btn-outline slim"
+                onClick={() => setBriefDismissed(true)}
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="container planner-layout">
 
           <div

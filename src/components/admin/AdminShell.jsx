@@ -7,6 +7,7 @@ import {
   Users,
   BarChart3,
   BellRing,
+  Images,
   LogOut,
   ArrowLeft,
   Menu,
@@ -20,6 +21,7 @@ import BrandMark from "../common/BrandMark";
 const NAV_ITEMS = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
   { to: "/admin/requests", label: "Requests", icon: Inbox },
+  { to: "/admin/moodboards", label: "Moodboards", icon: Images },
   { to: "/admin/calendar", label: "Calendar", icon: CalendarDays },
   { to: "/admin/customers", label: "Customers", icon: Users },
   { to: "/admin/reports", label: "Reports", icon: BarChart3 },

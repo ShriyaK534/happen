@@ -19,7 +19,8 @@ const COLLECTION_NAME = "adminNotifications";
 export const NOTIFICATION_TYPES = [
   "new_request",
   "customer_message",
-  "modification_request"
+  "modification_request",
+  "shared_board"
 ];
 
 /**

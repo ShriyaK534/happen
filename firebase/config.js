@@ -2,6 +2,7 @@
 import { initializeApp, getApp, getApps } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC5Tw1SAi6M9ZNgQbTV13r8afBxTQHRVSM",
@@ -18,5 +19,10 @@ const app = getApps().length
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+
+// Used only by the Inspiration Board reference uploader. If Firebase Storage
+// is not enabled for this project, uploads fail with a clear, honest error
+// (see src/services/storageService.js) instead of pretending to work.
+export const storage = getStorage(app);
 
 export default app;

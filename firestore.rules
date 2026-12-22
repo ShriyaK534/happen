@@ -131,7 +131,7 @@ service cloud.firestore {
       // valid, correctly shaped payload addressed to the admin.
       allow create: if signedIn()
         && request.resource.data.forRole == 'admin'
-        && request.resource.data.type in ['new_request', 'customer_message', 'modification_request']
+        && request.resource.data.type in ['new_request', 'customer_message', 'modification_request', 'shared_board']
         && request.resource.data.title is string
         && request.resource.data.title.size() > 0
         && request.resource.data.title.size() <= 140
@@ -144,6 +144,88 @@ service cloud.firestore {
       // Only admins read or mark notifications as read.
       allow get, list, update: if isAdmin();
       allow delete: if isAdmin();
+    }
+
+    // ── Inspiration moodboards (customers) ────────────────────────────
+    //
+    // Layout: users/{uid}/inspirationBoards/{boardId}
+    //         users/{uid}/inspirationBoards/{boardId}/items/{itemId}
+    //
+    // Privacy model:
+    //  * Owners have full control of their own boards (and only their own).
+    //  * Admins can read a board ONLY when the customer has explicitly set
+    //    isShared == true — private boards are never exposed.
+    //  * Only admins can write `adminFeedback`; customers can read it but
+    //    can never create, alter or delete it (they cannot even change the
+    //    field while updating their own board).
+    //  * Customers cannot self-promote: nothing here grants admin rights.
+    match /users/{uid}/inspirationBoards/{boardId} {
+
+      // Owner reads their own board; admins read only explicitly shared ones.
+      allow get, list: if isSelf(uid)
+        || (isAdmin() && resource.data.isShared == true);
+
+      // Owners create their own boards, always private and empty.
+      allow create: if isSelf(uid)
+        && request.resource.data.ownerId == uid
+        && request.resource.data.isShared == false
+        && request.resource.data.itemCount == 0
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && (!('adminFeedback' in request.resource.data)
+            || request.resource.data.adminFeedback == []);
+
+      // Owner edits everything EXCEPT identity and the admin feedback.
+      // (Sharing is an owner action: isShared may be toggled by the owner.)
+      allow update: if isSelf(uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny(['ownerId', 'adminFeedback', 'feedbackAt']) == false;
+
+      // Admins may only touch the feedback fields of a SHARED board.
+      allow update: if isAdmin()
+        && resource.data.isShared == true
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['adminFeedback', 'feedbackAt', 'updatedAt']);
+
+      // Boards are removed by their owner (items are batch-deleted first).
+      allow delete: if isSelf(uid);
+
+      // ── Saved inspirations / uploads inside a board ──────────────────
+      match /items/{itemId} {
+
+        function parentBoard() {
+          return get(/databases/$(database)/documents/users/$(uid)/inspirationBoards/$(boardId));
+        }
+
+        // Owner always; admins only through a shared parent board.
+        allow get, list: if isSelf(uid)
+          || (isAdmin() && parentBoard().data.isShared == true);
+
+        allow create: if isSelf(uid)
+          && request.resource.data.position is number
+          && request.resource.data.title is string
+          && request.resource.data.title.size() <= 120
+          && request.resource.data.imageUrl is string
+          && request.resource.data.imageUrl.size() <= 2048;
+
+        // Owners may edit notes/titles/order; admins never edit items.
+        allow update: if isSelf(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasAny(['ownerId', 'inspirationId']) == false;
+
+        allow delete: if isSelf(uid);
+      }
+    }
+
+    // ── Favourites (heart button) ──────────────────────────────────────
+    match /users/{uid}/favorites/{inspirationId} {
+      allow read, write: if isSelf(uid);
+
+      allow create: if isSelf(uid)
+        && request.resource.data.inspirationId == inspirationId;
+
+      allow delete: if isSelf(uid);
     }
 
     // Fallback: nothing else in this project is exposed.

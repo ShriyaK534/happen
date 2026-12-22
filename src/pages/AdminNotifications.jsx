@@ -4,6 +4,7 @@ import {
   Inbox,
   MessageSquare,
   ClipboardList,
+  Images,
   CheckCheck,
   ChevronRight
 } from "lucide-react";
@@ -16,7 +17,8 @@ import useAdminNotifications from "../hooks/useAdminNotifications";
 const TYPE_META = {
   new_request: { icon: Inbox, tone: "var(--pastel-sky)", label: "New Request" },
   customer_message: { icon: MessageSquare, tone: "var(--pastel-lavender)", label: "Customer Message" },
-  modification_request: { icon: ClipboardList, tone: "var(--pastel-butter)", label: "Modification" }
+  modification_request: { icon: ClipboardList, tone: "var(--pastel-butter)", label: "Modification" },
+  shared_board: { icon: Images, tone: "var(--pastel-mint)", label: "Shared Moodboard" }
 };
 
 export default function AdminNotifications() {
@@ -26,6 +28,12 @@ export default function AdminNotifications() {
 
   const handleOpen = async (n) => {
     if (!n.read) await markRead(n.id);
+
+    if (n.type === "shared_board" && n.actorId && n.planId) {
+      navigate(`/admin/moodboards/${n.actorId}/${n.planId}`);
+      return;
+    }
+
     if (n.planId) navigate(`/admin/requests/${n.planId}`);
   };
 

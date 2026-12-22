@@ -23,6 +23,10 @@ import AdminCustomerProfile from "../pages/AdminCustomerProfile";
 import AdminReports from "../pages/AdminReports";
 import AdminNotifications from "../pages/AdminNotifications";
 import Notifications from "../pages/Notifications";
+import InspirationBoard from "../pages/InspirationBoard";
+import MoodboardDetails from "../pages/MoodboardDetails";
+import AdminMoodboards from "../pages/AdminMoodboards";
+import AdminMoodboardDetail from "../pages/AdminMoodboardDetail";
 import ProtectedAdminRoute from "../components/common/ProtectedAdminRoute";
 import RequireAuth from "../components/common/RequireAuth";
 
@@ -67,6 +71,15 @@ export default function AppRoutes() {
       <Route path="/profile" element={<Profile />} />
       <Route path="/auth" element={<AuthPage />} />
       <Route path="/notifications" element={<Notifications />} />
+      <Route path="/inspiration-board" element={<InspirationBoard />} />
+      <Route
+        path="/inspiration-board/board/:boardId"
+        element={
+          <RequireAuth>
+            <MoodboardDetails />
+          </RequireAuth>
+        }
+      />
       <Route
         path="/admin"
         element={
@@ -128,6 +141,22 @@ export default function AppRoutes() {
         element={
           <ProtectedAdminRoute>
             <AdminNotifications />
+          </ProtectedAdminRoute>
+        }
+      />
+      <Route
+        path="/admin/moodboards"
+        element={
+          <ProtectedAdminRoute>
+            <AdminMoodboards />
+          </ProtectedAdminRoute>
+        }
+      />
+      <Route
+        path="/admin/moodboards/:ownerUid/:boardId"
+        element={
+          <ProtectedAdminRoute>
+            <AdminMoodboardDetail />
           </ProtectedAdminRoute>
         }
       />

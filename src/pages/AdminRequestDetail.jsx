@@ -15,7 +15,8 @@ import {
   ClipboardList,
   Users,
   UtensilsCrossed,
-  PartyPopper
+  PartyPopper,
+  ChevronRight
 } from "lucide-react";
 
 import { useEventPlans } from "../context/EventPlansContext";
@@ -470,6 +471,39 @@ export default function AdminRequestDetail() {
             <div className="admin-detail-row">
               <div className="admin-detail-label">Description</div>
               <div className="admin-detail-value">{ev.description}</div>
+            </div>
+          )}
+          {plan.moodboardRef?.boardId && (
+            <div className="admin-detail-row">
+              <div className="admin-detail-label">Inspiration Moodboard</div>
+              <div className="admin-detail-value">
+                <Link
+                  to={`/admin/moodboards/${plan.customerId || plan.moodboardRef.ownerUid || ""}/${plan.moodboardRef.boardId}`}
+                  className="admin-open-btn"
+                  style={{ marginRight: 10 }}
+                >
+                  Open board <ChevronRight size={14} />
+                </Link>
+                <strong>{plan.moodboardRef.boardName}</strong>
+                {plan.moodboardRef.imageCount ? (
+                  <span className="admin-cell-sub">
+                    {plan.moodboardRef.imageCount} inspiration
+                    {plan.moodboardRef.imageCount === 1 ? "" : "s"}
+                    {plan.moodboardRef.generatedAt
+                      ? ` · brief generated ${formatTime(plan.moodboardRef.generatedAt)}`
+                      : ""}
+                  </span>
+                ) : null}
+                {Array.isArray(plan.moodboardRef.palette) && plan.moodboardRef.palette.length > 0 && (
+                  <span className="admin-mood-palette" style={{ marginTop: 6 }}>
+                    <span>
+                      {plan.moodboardRef.palette.map((c) => (
+                        <i key={c} style={{ background: c }} title={c} />
+                      ))}
+                    </span>
+                  </span>
+                )}
+              </div>
             </div>
           )}
         </SectionCard>

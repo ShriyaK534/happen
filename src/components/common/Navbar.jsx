@@ -6,6 +6,14 @@ import { getCategoryBySlug } from "../../data/categories";
 import { useAuth } from "../../context/AuthContext";
 import { useEventPlans, planBelongsToUser } from "../../context/EventPlansContext";
 
+const NAV_LEFT = [
+  { to: "/", label: "Home", end: true },
+  { to: "/events", label: "Explore Events" },
+  { to: "/plan-event", label: "Plan an Event" },
+  { to: "/inspiration-board", label: "Inspiration Board" },
+  { to: "/my-bookings", label: "My Bookings" }
+];
+
 const isAdminRole = (r) => r === "admin" || r === "organizer";
 
 export default function Navbar() {
@@ -69,9 +77,11 @@ export default function Navbar() {
       <header className={`navbar ${useHeroStyle ? "nav-hero" : "nav-solid"}`}>
         <div className="container nav-inner">
           <nav className="nav-group-left" aria-label="Primary Left Navigation">
-            <NavLink to="/" end className="nav-link">Home</NavLink>
-            <NavLink to="/events" className="nav-link">Explore</NavLink>
-            <NavLink to="/plan-event" className="nav-link">Plan an Event</NavLink>
+            {NAV_LEFT.map(({ to, label, end }) => (
+              <NavLink key={to} to={to} end={end} className="nav-link">
+                {label}
+              </NavLink>
+            ))}
           </nav>
 
           <Link to="/" className="nav-emblem" aria-label="HAPPEN Home">
@@ -153,6 +163,8 @@ export default function Navbar() {
           <NavLink to="/" end>Home</NavLink>
           <NavLink to="/events">Explore Events</NavLink>
           <NavLink to="/plan-event">Plan an Event</NavLink>
+          <NavLink to="/inspiration-board">Inspiration Board</NavLink>
+          <NavLink to="/my-bookings">My Bookings</NavLink>
           <NavLink to="/saved-events">Saved Events</NavLink>
           <NavLink to="/about">About</NavLink>
           <NavLink to="/contact">Contact</NavLink>

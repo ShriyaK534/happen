@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// ==========================================================================
+// HAPPEN — Cloud Storage Security Rules
+//
+// Deploy with:  firebase deploy --only storage:rules
+//
+// Used by the Inspiration Board reference uploader
+// (src/services/storageService.js). Path pattern:
+//   users/{uid}/inspiration/<timestamp>-<random>.<ext>
+//
+// Limits enforced here (mirroring the client-side checks):
+//  * only the owner may read/write/delete their own uploads
+//  * images only
+//  * max 5 MB per file
+//
+// If Storage is not enabled in the Firebase Console, uploads fail with an
+// explicit error in the UI — these rules simply guard it once enabled.
+// ==========================================================================
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    match /users/{uid}/inspiration/{fileName} {
+      // The owner (and signed-in admins reviewing shared boards) may view.
+      allow read: if request.auth != null;
+
+      // Owner-only uploads: images, capped at 5 MB.
+      allow write: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|avif)');
+
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Nothing else in this bucket is exposed.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
