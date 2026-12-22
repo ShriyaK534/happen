@@ -4,7 +4,6 @@ import { Menu, X, Search, ShoppingBag, User, Trash2 } from "lucide-react";
 import BrandMark from "./BrandMark";
 import { getCategoryBySlug } from "../../data/categories";
 import { useAuth } from "../../context/AuthContext";
-import { useEventPlans, planBelongsToUser } from "../../context/EventPlansContext";
 import { useCart } from "../../context/CartContext";
 import { EVENTS } from "../../data/events";
 import {
@@ -17,9 +16,8 @@ import { formatINR } from "../../utils/formatCurrency";
 const NAV_LEFT = [
   { to: "/", label: "Home", end: true },
   { to: "/events", label: "Explore Events" },
-  { to: "/plan-event", label: "Plan an Event" },
-  { to: "/inspiration-board", label: "Inspiration Board" },
-  { to: "/my-bookings", label: "My Bookings" }
+  { to: "/plan-event", label: "Plan Event" },
+  { to: "/decoration-board", label: "Decoration Board" }
 ];
 
 const isAdminRole = (r) => r === "admin" || r === "organizer";
@@ -28,7 +26,6 @@ export default function Navbar() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { plans } = useEventPlans();
   const cart = useCart();
 
   const isHome = pathname === "/";
@@ -46,12 +43,6 @@ export default function Navbar() {
   const [cartOpen, setCartOpen] = useState(false);
 
   const isAdmin = user?.isAdmin === true || isAdminRole(user?.role);
-  const pendingCount = user
-    ? plans.filter(
-        (p) =>
-          planBelongsToUser(p, user) && (p.status || "pending") === "pending"
-      ).length
-    : 0;
 
   useEffect(() => {
     const onScroll = () => {
@@ -326,23 +317,22 @@ export default function Navbar() {
     <>
       <header className={`navbar ${useHeroStyle ? "nav-hero" : "nav-solid"}`}>
         <div className="container nav-inner">
-          <nav className="nav-group-left" aria-label="Primary Left Navigation">
-            {NAV_LEFT.map(({ to, label, end }) => (
-              <NavLink key={to} to={to} end={end} className="nav-link">
-                {label}
-              </NavLink>
-            ))}
-          </nav>
+          <div className="nav-cluster nav-cluster-left">
+            <Link to="/" className="nav-emblem" aria-label="HAPPEN Home">
+              <BrandMark size={24} />
+              <span>Happen</span>
+            </Link>
 
-          <Link to="/" className="nav-emblem" aria-label="HAPPEN Home">
-            <BrandMark size={24} />
-            <span>Happen</span>
-          </Link>
+            <nav className="nav-group-left" aria-label="Primary Left Navigation">
+              {NAV_LEFT.map(({ to, label, end }) => (
+                <NavLink key={to} to={to} end={end} className="nav-link">
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
+          </div>
 
-          <nav className="nav-group-right" aria-label="Primary Right Navigation">
-            <NavLink to="/about" className="nav-link">About</NavLink>
-            <NavLink to="/contact" className="nav-link">Contact</NavLink>
-
+          <nav className="nav-cluster nav-cluster-right" aria-label="Primary Right Navigation">
             {/* Top-right tools: Search · Cart · Profile */}
             <button
               type="button"
@@ -377,48 +367,19 @@ export default function Navbar() {
 
             {user ? (
               <>
-                {isAdmin ? (
+                {isAdmin && (
                   <NavLink to="/admin" className="nav-link">Dashboard</NavLink>
-                ) : (
-                  <NavLink to="/notifications" className="nav-link">
-                    Notifications
-                    {pendingCount > 0 && (
-                      <span
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          minWidth: 17,
-                          height: 17,
-                          padding: "0 5px",
-                          marginLeft: 6,
-                          borderRadius: 999,
-                          background: "var(--coral)",
-                          color: "#fff",
-                          fontSize: 10.5,
-                          fontWeight: 700,
-                          lineHeight: 1
-                        }}
-                      >
-                        {pendingCount}
-                      </span>
-                    )}
-                  </NavLink>
                 )}
                 <button
                   type="button"
-                  className="nav-link"
+                  className="nav-link nav-logout-btn"
                   onClick={() => logout()}
-                  style={{ background: "none", border: "none", padding: 0, cursor: "pointer", font: "inherit" }}
                 >
                   Logout
                 </button>
               </>
             ) : (
-              <>
-                <NavLink to="/auth" className="nav-link">Login</NavLink>
-                <NavLink to="/auth?role=admin" className="nav-link">Admin</NavLink>
-              </>
+              <NavLink to="/auth" className="nav-link">Login</NavLink>
             )}
           </nav>
 
@@ -446,15 +407,15 @@ export default function Navbar() {
           >
             <X size={20} />
           </button>
+          <Link to="/" className="nav-emblem drawer-emblem" aria-label="HAPPEN Home">
+            <BrandMark size={24} />
+            <span>Happen</span>
+          </Link>
+
           <NavLink to="/" end>Home</NavLink>
           <NavLink to="/events">Explore Events</NavLink>
-          <NavLink to="/plan-event">Plan an Event</NavLink>
+          <NavLink to="/plan-event">Plan Event</NavLink>
           <NavLink to="/decoration-board">Decoration Board</NavLink>
-          <NavLink to="/inspiration-board">Inspiration Board</NavLink>
-          <NavLink to="/my-bookings">My Bookings</NavLink>
-          <NavLink to="/saved-events">Saved Events</NavLink>
-          <NavLink to="/about">About</NavLink>
-          <NavLink to="/contact">Contact</NavLink>
 
           <button
             type="button"
@@ -462,15 +423,7 @@ export default function Navbar() {
               setMenuOpen(false);
               setSearchOpen(true);
             }}
-            style={{
-              background: "none",
-              border: "none",
-              padding: 0,
-              textAlign: "left",
-              font: "inherit",
-              color: "inherit",
-              cursor: "pointer"
-            }}
+            className="drawer-tool-btn"
           >
             Search
           </button>
@@ -481,15 +434,7 @@ export default function Navbar() {
               setMenuOpen(false);
               setCartOpen(true);
             }}
-            style={{
-              background: "none",
-              border: "none",
-              padding: 0,
-              textAlign: "left",
-              font: "inherit",
-              color: "inherit",
-              cursor: "pointer"
-            }}
+            className="drawer-tool-btn"
           >
             Cart ({cart.count})
           </button>
@@ -500,25 +445,17 @@ export default function Navbar() {
 
           {user ? (
             <>
-              {isAdmin ? (
-                <NavLink to="/admin">Dashboard</NavLink>
-              ) : (
-                <NavLink to="/notifications">
-                  Notifications{pendingCount > 0 ? ` (${pendingCount})` : ""}
-                </NavLink>
-              )}
+              {isAdmin && <NavLink to="/admin">Dashboard</NavLink>}
               <button
                 type="button"
                 onClick={() => logout()}
-                style={{ background: "none", border: "none", padding: 0, cursor: "pointer", font: "inherit", color: "inherit" }}
+                className="drawer-tool-btn"
               >
                 Logout
               </button>
             </>
           ) : (
-            <>
-              <NavLink to="/auth?role=admin">Admin Login</NavLink>
-            </>
+            <NavLink to="/auth?role=admin">Admin Login</NavLink>
           )}
         </div>
       )}

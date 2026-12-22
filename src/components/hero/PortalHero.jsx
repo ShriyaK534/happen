@@ -1,127 +1,9 @@
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, ArrowDown, Play, RotateCcw, X, ArrowRight } from "lucide-react";
-import { EVENTS } from "../../data/events";
+import { ArrowUpRight, ArrowDown, RotateCcw } from "lucide-react";
+import BannerCarousel from "./BannerCarousel";
 import floralPortalImg from "../../assets/floral-portal.jpg";
 import cloudscapeImg from "../../assets/cloudscape-realm.jpg";
-import cardCoastalImg from "../../assets/card-coastal-arch.jpg";
-import cardDesertImg from "../../assets/card-desert-arch.jpg";
-import cardCorridorImg from "../../assets/card-pastel-corridor.jpg";
-
-const PREVIEW_DECKS = [
-  [
-    {
-      id: "reel-1",
-      type: "reel",
-      label: "Watch Reel",
-      image: cardCoastalImg,
-      reelTitle: "Golden Hour Courtyard Showcase",
-      reelSubtitle: "Koregaon Park, Pune · Curated Floral Tablescapes & Tasting Menus",
-      reelTo: "/events/wedding-celebration"
-    },
-    {
-      id: "stat-1",
-      type: "stat",
-      stat: "32",
-      label: "Venue Partners",
-      image: cardDesertImg,
-      to: "/plan-event"
-    },
-    {
-      id: "reel-2",
-      type: "reel",
-      label: "Explore Flow",
-      image: cardCorridorImg,
-      reelTitle: "Design Your Moment From Scratch",
-      reelSubtitle: "Interactive venue, catering, decor & live GST budget planning in minutes.",
-      reelTo: "/plan-event"
-    }
-  ],
-  [
-    {
-      id: "reel-3",
-      type: "reel",
-      label: "Campus Night",
-      image: cardCorridorImg,
-      reelTitle: "Unleash Annual Campus Cultural Night",
-      reelSubtitle: "Shivajinagar, Pune · Open Stage, Bands & Twilight Amphitheatre",
-      reelTo: "/events/college-festival"
-    },
-    {
-      id: "stat-2",
-      type: "stat",
-      stat: String(EVENTS.length).padStart(2, "0"),
-      label: "Curated Events",
-      image: cardCoastalImg,
-      to: "/events"
-    },
-    {
-      id: "reel-4",
-      type: "reel",
-      label: "Indie Fest",
-      image: cardDesertImg,
-      reelTitle: "Solstice Indie Music & Arts Festival",
-      reelSubtitle: "Mahalaxmi Lawns, Pune · Two Stages & Artisan Coffee Market",
-      reelTo: "/events/music-concert"
-    }
-  ],
-  [
-    {
-      id: "reel-5",
-      type: "reel",
-      label: "Plan Wedding",
-      image: cardDesertImg,
-      reelTitle: "Bespoke Courtyard Celebrations",
-      reelSubtitle: "From floral arches to curated multi-course menus tailored to your guests.",
-      reelTo: "/plan-event"
-    },
-    {
-      id: "stat-3",
-      type: "stat",
-      stat: "03",
-      label: "Major Cities",
-      image: cardCorridorImg,
-      to: "/events"
-    },
-    {
-      id: "reel-6",
-      type: "reel",
-      label: "Cake Atelier",
-      image: cardCoastalImg,
-      reelTitle: "Botanical Cake & Floral Workshop",
-      reelSubtitle: "Indiranagar, Bengaluru · Intimate Tablescapes & Pressed Florals",
-      reelTo: "/events/birthday-party"
-    }
-  ],
-  [
-    {
-      id: "reel-7",
-      type: "reel",
-      label: "Founders Dinner",
-      image: cardCoastalImg,
-      reelTitle: "Design & Leadership Founders Dinner",
-      reelSubtitle: "BKC, Mumbai · Three-Course Long-Table Conversation",
-      reelTo: "/events/corporate-event"
-    },
-    {
-      id: "stat-4",
-      type: "stat",
-      stat: "18%",
-      label: "Live GST Calc",
-      image: cardCorridorImg,
-      to: "/plan-event"
-    },
-    {
-      id: "reel-8",
-      type: "reel",
-      label: "Watch Reel",
-      image: cardDesertImg,
-      reelTitle: "Welcome to HAPPEN",
-      reelSubtitle: "Life is full of moments. Let's make them happen—together.",
-      reelTo: "/events"
-    }
-  ]
-];
 
 const PORTAL_PARTICLES = [
   { left: "14%", top: "68%", size: 6, dur: "10s", delay: "0s", dx: "18px", dx2: "-14px", cool: false },
@@ -168,12 +50,7 @@ const FANNED_CARDS = [
 
 export default function PortalHero() {
   const [isBeyond, setIsBeyond] = useState(false);
-  const [deckIndex] = useState(0);
-  const [activeReel, setActiveReel] = useState(null);
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
-  const dialogRef = useRef(null);
-
-  const activeDeck = PREVIEW_DECKS[deckIndex];
 
   const handleMouseMove = (e) => {
     if (isBeyond) return;
@@ -181,34 +58,6 @@ export default function PortalHero() {
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
     setParallax({ x: nx * -14, y: ny * -10 });
-  };
-
-  const openReel = (card) => {
-    setActiveReel(card);
-    if (dialogRef.current && !dialogRef.current.open) {
-      dialogRef.current.showModal();
-    }
-  };
-
-  const closeReel = () => {
-    if (dialogRef.current && dialogRef.current.open) {
-      dialogRef.current.close();
-    }
-    setActiveReel(null);
-  };
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const onCancel = () => setActiveReel(null);
-    dialog.addEventListener("close", onCancel);
-    return () => dialog.removeEventListener("close", onCancel);
-  }, []);
-
-  const handleDialogBackdropClick = (e) => {
-    if (e.target === dialogRef.current) {
-      closeReel();
-    }
   };
 
   const scrollPastHero = () => {
@@ -369,43 +218,10 @@ export default function PortalHero() {
             </button>
           </div>
 
-          {/* Right Frosted-Glass Preview Strip */}
+          {/* Right Frosted-Glass Strip — three uploaded banners with next/prev */}
           <div className="hero-right-strip">
             <h2 className="glass-strip-title">Get Your Dream Event</h2>
-            <div className="glass-cards-row">
-              {activeDeck.map((card, idx) =>
-                card.type === "stat" ? (
-                  <Link
-                    key={`${deckIndex}-${card.id}`}
-                    to={card.to}
-                    className="glass-preview-card deck-enter"
-                    style={{ "--deck-delay": `${idx * 70}ms` }}
-                  >
-                    <img src={card.image} alt={card.label} />
-                    <div className="glass-card-footer">
-                      <span className="glass-stat-num">{card.stat}</span>
-                      <span className="glass-card-label">{card.label}</span>
-                    </div>
-                  </Link>
-                ) : (
-                  <button
-                    key={`${deckIndex}-${card.id}`}
-                    type="button"
-                    className="glass-preview-card deck-enter"
-                    style={{ "--deck-delay": `${idx * 70}ms` }}
-                    onClick={() => openReel(card)}
-                  >
-                    <img src={card.image} alt={card.label} />
-                    <div className="glass-card-footer">
-                      <span className="glass-play-btn" aria-hidden="true">
-                        <Play size={13} fill="currentColor" style={{ marginLeft: 2 }} />
-                      </span>
-                      <span className="glass-card-label">{card.label}</span>
-                    </div>
-                  </button>
-                )
-              )}
-            </div>
+            <BannerCarousel />
           </div>
         </div>
 
@@ -414,64 +230,6 @@ export default function PortalHero() {
           <ArrowDown size={14} />
         </button>
       </div>
-
-      {/* Native Accessible Modal Dialog for Watch Reel previews */}
-      <dialog
-        ref={dialogRef}
-        className="reel-dialog"
-        aria-labelledby="reel-modal-title"
-        onClick={handleDialogBackdropClick}
-      >
-        {activeReel && (
-          <div className="reel-dialog-body">
-            <button
-              type="button"
-              className="reel-close-btn"
-              onClick={closeReel}
-              aria-label="Close preview"
-            >
-              <X size={18} />
-            </button>
-            <div className="reel-dialog-img">
-              <img src={activeReel.image} alt={activeReel.reelTitle} />
-            </div>
-            <span className="section-label" style={{ color: "var(--pastel-mint)" }}>
-              ✦ HAPPEN Showcase Preview
-            </span>
-            <h3
-              id="reel-modal-title"
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(28px, 3.6vw, 40px)",
-                fontWeight: 400,
-                lineHeight: 1.1,
-                marginBottom: 10
-              }}
-            >
-              {activeReel.reelTitle}
-            </h3>
-            <p style={{ color: "rgba(255,255,255,0.78)", marginBottom: 24 }}>
-              {activeReel.reelSubtitle}
-            </p>
-            <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-              <Link to={activeReel.reelTo} className="btn-glass" onClick={closeReel}>
-                Open Experience <ArrowRight size={15} />
-              </Link>
-              <button
-                type="button"
-                className="btn-glass"
-                style={{ background: "transparent" }}
-                onClick={() => {
-                  closeReel();
-                  setIsBeyond(true);
-                }}
-              >
-                Enter Cloudscape Portal
-              </button>
-            </div>
-          </div>
-        )}
-      </dialog>
     </section>
   );
 }
