@@ -19,10 +19,24 @@ export function useScrollReveal({ threshold = 0.14, rootMargin = "0px 0px -48px 
       return;
     }
 
+    const reveal = () => setVisible(true);
+
+    // Safety net: if the element is already at or above the viewport on
+    // mount (restored scroll position, anchor jump, deep link), reveal it
+    // immediately — IntersectionObserver alone can miss elements that are
+    // scrolled past in a single jump, which used to leave blank strips.
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      reveal();
+      return;
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
+        // Reveal when intersecting OR when the element has been scrolled
+        // past (sits above the viewport) so nothing stays invisible.
+        if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
+          reveal();
           observer.unobserve(el);
         }
       },
