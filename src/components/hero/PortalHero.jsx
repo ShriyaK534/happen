@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, ArrowDown, RotateCcw } from "lucide-react";
 import BannerCarousel from "./BannerCarousel";
@@ -23,41 +23,56 @@ const PORTAL_PARTICLES = [
 const FANNED_CARDS = [
   {
     title: "Corporate Events",
-    desc: "Founders dinners, product launches, and leadership offsites.",
+    desc: "Launches, team dinners, and offsites.",
     to: "/category/corporate"
   },
   {
     title: "Weddings",
-    desc: "Layer botanical arches, candlelit tables, and seasonal menus.",
+    desc: "Venues, decor, and food for your big day.",
     to: "/category/weddings"
   },
   {
     title: "Birthdays",
-    desc: "Milestone parties and intimate celebrations, styled your way.",
+    desc: "Small parties or big milestones, your way.",
     to: "/category/birthdays"
   },
   {
     title: "Concerts",
-    desc: "Twilight concerts, campus nights, and open-air art markets.",
+    desc: "Music nights, campus fests, and art markets.",
     to: "/category/concerts"
   },
   {
     title: "Plan an Event",
-    desc: "Customize every tier with instant live cost breakdowns.",
+    desc: "Set your budget and see the cost as you go.",
     to: "/plan-event"
   }
 ];
 
 export default function PortalHero() {
   const [isBeyond, setIsBeyond] = useState(false);
-  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const floralBgRef = useRef(null);
+  const parallaxTarget = useRef({ x: 0, y: 0 });
+  const parallaxFrame = useRef(0);
+
+  useEffect(() => () => cancelAnimationFrame(parallaxFrame.current), []);
 
   const handleMouseMove = (e) => {
     if (isBeyond) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setParallax({ x: nx * -14, y: ny * -10 });
+    parallaxTarget.current = { x: nx * -14, y: ny * -10 };
+
+    // Move the background directly instead of re-rendering the hero on
+    // every mouse move (much smoother, far less work for React).
+    if (parallaxFrame.current) return;
+    parallaxFrame.current = requestAnimationFrame(() => {
+      parallaxFrame.current = 0;
+      const bg = floralBgRef.current;
+      if (!bg) return;
+      const { x, y } = parallaxTarget.current;
+      bg.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.04)`;
+    });
   };
 
   const scrollPastHero = () => {
@@ -81,9 +96,9 @@ export default function PortalHero() {
 
         <div className="cloudscape-content">
           <div className="cloudscape-header">
-            <h2 className="cloudscape-title">Create Beyond Reality</h2>
+            <h2 className="cloudscape-title">Plan Your Perfect Event</h2>
             <p className="cloudscape-sub">
-              Exclusive gatherings and bespoke celebrations curated for people seeking rare, unforgettable moments.
+              Pick a category to get started. Every event can be tailored to your taste and budget.
             </p>
           </div>
 
@@ -109,14 +124,14 @@ export default function PortalHero() {
               className="btn-glass"
               onClick={() => setIsBeyond(false)}
             >
-              <RotateCcw size={15} /> Back to Portal
+              <RotateCcw size={15} /> Back
             </button>
             <button
               type="button"
               className="btn-glass"
               onClick={scrollPastHero}
             >
-              Scroll to Explore <ArrowDown size={15} />
+              See What&apos;s Next <ArrowDown size={15} />
             </button>
           </div>
         </div>
@@ -125,11 +140,9 @@ export default function PortalHero() {
       {/* STATE 1 — Enchanted Floral Archway Portal */}
       <div className="portal-layer floral-layer" aria-hidden={isBeyond}>
         <div
+          ref={floralBgRef}
           className="floral-bg"
-          style={{
-            backgroundImage: `url(${floralPortalImg})`,
-            transform: `translate3d(${parallax.x}px, ${parallax.y}px, 0) scale(1.04)`
-          }}
+          style={{ backgroundImage: `url(${floralPortalImg})` }}
         />
         <div className="floral-scrim" />
 
@@ -167,7 +180,7 @@ export default function PortalHero() {
               </span>
             </h1>
             <p className="hero-portal-sub hero-stagger-1">
-              Life is full of moments. Let&apos;s make them happen—curated gatherings and bespoke celebrations crafted beyond imagination.
+              Beautiful events, made simple. Explore curated gatherings or plan your own in minutes.
             </p>
             <div className="hero-inline-actions hero-stagger-2">
               <Link to="/events" className="btn-glass">
@@ -177,10 +190,10 @@ export default function PortalHero() {
                 Plan an Event
               </Link>
               <Link to="/auth" className="btn-glass">
-                Login
+                Log in
               </Link>
               <Link to="/auth?role=admin" className="btn-glass">
-                Admin Login
+                Admin
               </Link>
             </div>
           </div>
@@ -192,7 +205,7 @@ export default function PortalHero() {
               type="button"
               className="enter-ring-btn hero-stagger-ring"
               onClick={() => setIsBeyond(true)}
-              aria-label="Enter Experience — zoom through portal to Create Beyond Reality"
+              aria-label="Enter experience"
             >
               <svg className="enter-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
                 <defs>
@@ -220,7 +233,7 @@ export default function PortalHero() {
 
           {/* Right Frosted-Glass Strip — three uploaded banners with next/prev */}
           <div className="hero-right-strip">
-            <h2 className="glass-strip-title">Get Your Dream Event</h2>
+            <h2 className="glass-strip-title">Your Dream Event</h2>
             <BannerCarousel />
           </div>
         </div>

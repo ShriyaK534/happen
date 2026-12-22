@@ -17,7 +17,7 @@ const NAV_LEFT = [
   { to: "/", label: "Home", end: true },
   { to: "/events", label: "Explore Events" },
   { to: "/plan-event", label: "Plan Event" },
-  { to: "/decoration-board", label: "Decoration Board" }
+  { to: "/decoration-board", label: "Decorations" }
 ];
 
 const isAdminRole = (r) => r === "admin" || r === "organizer";
@@ -375,11 +375,11 @@ export default function Navbar() {
                   className="nav-link nav-logout-btn"
                   onClick={() => logout()}
                 >
-                  Logout
+                  Log out
                 </button>
               </>
             ) : (
-              <NavLink to="/auth" className="nav-link">Login</NavLink>
+              <NavLink to="/auth" className="nav-link">Log in</NavLink>
             )}
           </nav>
 
@@ -415,7 +415,7 @@ export default function Navbar() {
           <NavLink to="/" end>Home</NavLink>
           <NavLink to="/events">Explore Events</NavLink>
           <NavLink to="/plan-event">Plan Event</NavLink>
-          <NavLink to="/decoration-board">Decoration Board</NavLink>
+          <NavLink to="/decoration-board">Decorations</NavLink>
 
           <button
             type="button"
@@ -440,7 +440,7 @@ export default function Navbar() {
           </button>
 
           <NavLink to={user ? "/profile" : "/auth"}>
-            {user ? "Profile" : "Login"}
+            {user ? "Profile" : "Log in"}
           </NavLink>
 
           {user ? (
@@ -451,11 +451,11 @@ export default function Navbar() {
                 onClick={() => logout()}
                 className="drawer-tool-btn"
               >
-                Logout
+                Log out
               </button>
             </>
           ) : (
-            <NavLink to="/auth?role=admin">Admin Login</NavLink>
+            <NavLink to="/auth?role=admin">Admin</NavLink>
           )}
         </div>
       )}

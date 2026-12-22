@@ -1,42 +1,57 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import Home from "../pages/Home";
-import ExploreEvents from "../pages/ExploreEvents";
-import CategoryPage from "../pages/CategoryPage";
-import EventDetails from "../pages/EventDetails";
-import PlanEvent from "../pages/PlanEvent";
-import Booking from "../pages/Booking";
-import About from "../pages/About";
-import Contact from "../pages/Contact";
-import Dashboard from "../pages/Dashboard";
-import MyBookings from "../pages/MyBookings";
-import MyTickets from "../pages/MyTickets";
-import SavedEvents from "../pages/SavedEvents";
-import Profile from "../pages/Profile";
-import NotFound from "../pages/NotFound";
-import AuthPage from "../pages/AuthPage";
-import AdminDashboard from "../pages/AdminDashboard";
-import AdminRequests from "../pages/AdminRequests";
-import AdminRequestDetail from "../pages/AdminRequestDetail";
-import AdminCalendar from "../pages/AdminCalendar";
-import AdminCustomers from "../pages/AdminCustomers";
-import AdminCustomerProfile from "../pages/AdminCustomerProfile";
-import AdminReports from "../pages/AdminReports";
-import AdminNotifications from "../pages/AdminNotifications";
-import Notifications from "../pages/Notifications";
-import InspirationBoard from "../pages/InspirationBoard";
-import MoodboardDetails from "../pages/MoodboardDetails";
-import AdminMoodboards from "../pages/AdminMoodboards";
-import AdminMoodboardDetail from "../pages/AdminMoodboardDetail";
-import DecorationBoard from "../pages/DecorationBoard";
-import DecorationDetails from "../pages/DecorationDetails";
-import DecorationBooking from "../pages/DecorationBooking";
-import AdminDecorationBookings from "../pages/AdminDecorationBookings";
 import ProtectedAdminRoute from "../components/common/ProtectedAdminRoute";
 import RequireAuth from "../components/common/RequireAuth";
 
+// Route-level code splitting: each page is only downloaded when it is opened,
+// so the first load stays small and fast. Home stays eager since it is the
+// most common landing page.
+const ExploreEvents = lazy(() => import("../pages/ExploreEvents"));
+const CategoryPage = lazy(() => import("../pages/CategoryPage"));
+const EventDetails = lazy(() => import("../pages/EventDetails"));
+const PlanEvent = lazy(() => import("../pages/PlanEvent"));
+const Booking = lazy(() => import("../pages/Booking"));
+const About = lazy(() => import("../pages/About"));
+const Contact = lazy(() => import("../pages/Contact"));
+const Dashboard = lazy(() => import("../pages/Dashboard"));
+const MyBookings = lazy(() => import("../pages/MyBookings"));
+const MyTickets = lazy(() => import("../pages/MyTickets"));
+const SavedEvents = lazy(() => import("../pages/SavedEvents"));
+const Profile = lazy(() => import("../pages/Profile"));
+const NotFound = lazy(() => import("../pages/NotFound"));
+const AuthPage = lazy(() => import("../pages/AuthPage"));
+const AdminDashboard = lazy(() => import("../pages/AdminDashboard"));
+const AdminRequests = lazy(() => import("../pages/AdminRequests"));
+const AdminRequestDetail = lazy(() => import("../pages/AdminRequestDetail"));
+const AdminCalendar = lazy(() => import("../pages/AdminCalendar"));
+const AdminCustomers = lazy(() => import("../pages/AdminCustomers"));
+const AdminCustomerProfile = lazy(() => import("../pages/AdminCustomerProfile"));
+const AdminReports = lazy(() => import("../pages/AdminReports"));
+const AdminNotifications = lazy(() => import("../pages/AdminNotifications"));
+const Notifications = lazy(() => import("../pages/Notifications"));
+const InspirationBoard = lazy(() => import("../pages/InspirationBoard"));
+const MoodboardDetails = lazy(() => import("../pages/MoodboardDetails"));
+const AdminMoodboards = lazy(() => import("../pages/AdminMoodboards"));
+const AdminMoodboardDetail = lazy(() => import("../pages/AdminMoodboardDetail"));
+const DecorationBoard = lazy(() => import("../pages/DecorationBoard"));
+const DecorationDetails = lazy(() => import("../pages/DecorationDetails"));
+const DecorationBooking = lazy(() => import("../pages/DecorationBooking"));
+const AdminDecorationBookings = lazy(() => import("../pages/AdminDecorationBookings"));
+
+function RouteLoading() {
+  return (
+    <div className="route-loader" role="status" aria-live="polite">
+      <span className="route-loader-ring" aria-hidden="true" />
+      <span>Loading…</span>
+    </div>
+  );
+}
+
 export default function AppRoutes() {
   return (
-    <Routes>
+    <Suspense fallback={<RouteLoading />}>
+      <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/events" element={<ExploreEvents />} />
       <Route
@@ -186,6 +201,7 @@ export default function AppRoutes() {
         }
       />
       <Route path="*" element={<NotFound />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }

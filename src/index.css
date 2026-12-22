@@ -603,6 +603,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
   inset: -4%;
   background-size: cover;
   background-position: center;
+  transform: translate3d(0, 0, 0) scale(1.04);
   transition: transform 0.2s ease-out;
   will-change: transform;
 }
@@ -678,9 +679,9 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
   position: relative;
   height: 100%;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding-bottom: 14px;
+  padding-bottom: 0;
 }
 
 /* Glowing ambient orb on mossy ledge (subtle nod to Slide 1 & 4) */
@@ -742,17 +743,20 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 
 /* Right Glassmorphic Preview Card Strip */
 .hero-right-strip {
-  justify-self: end;
+  /* Fill the whole column: without this the strip shrink-wraps to the
+     width of its title and the banner carousel ends up tiny. */
+  justify-self: stretch;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 14px;
+  gap: 16px;
   max-width: 100%;
 }
 
 .glass-strip-title {
   font-family: var(--font-display);
-  font-size: clamp(22px, 2vw, 30px);
+  font-size: clamp(24px, 2.2vw, 34px);
   font-weight: 400;
   letter-spacing: 0.3px;
   color: #ffffff;
@@ -1681,6 +1685,9 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
     grid-template-columns: minmax(280px, 1fr) minmax(340px, 1.3fr);
     grid-template-rows: auto auto;
     align-content: center;
+    /* `safe` falls back to top alignment when the content is taller than the
+       viewport, so the headline never gets clipped above the fold. */
+    align-content: safe center;
     gap: 28px;
   }
   .hero-portal-gap {
@@ -1711,7 +1718,9 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
     padding: 108px 22px 72px;
     gap: 28px;
   }
-  .hero-right-strip { justify-self: start; width: 100%; }
+  .hero-right-strip { justify-self: start; width: 100%; order: 3; }
+  /* Keep the primary Enter CTA above the banner strip on phones. */
+  .hero-portal-gap { order: 2; }
   .glass-cards-row {
     width: 100%;
     overflow-x: auto;
@@ -1723,7 +1732,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
     scroll-snap-align: start;
   }
   .hero-portal-gap {
-    justify-content: flex-start;
+    justify-content: center;
   }
   .hero-scroll-pill { display: none; }
 
@@ -3116,7 +3125,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
    ========================================================================== */
 .hero-banner {
   width: 100%;
-  max-width: 680px;
+  max-width: 820px;
   outline: none;
 }
 .hero-banner-frame {
@@ -3194,7 +3203,8 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  opacity: 0;
+  /* Always visible so it's obvious the banners can be browsed. */
+  opacity: 0.86;
   transition: opacity 0.3s ease, background 0.3s ease, transform 0.3s ease;
 }
 .hero-banner:hover .hero-banner-arrow,
@@ -3294,4 +3304,31 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
   font-weight: 600;
   text-align: right;
   word-break: break-word;
+}
+
+/* ==========================================================================
+   Route-level code splitting fallback
+   ========================================================================== */
+.route-loader {
+  min-height: 52vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.route-loader-ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(31, 28, 26, 0.16);
+  border-top-color: var(--plum);
+  animation: routeSpin 0.8s linear infinite;
+}
+@keyframes routeSpin {
+  to { transform: rotate(360deg); }
 }
