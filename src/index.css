@@ -3404,7 +3404,15 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
   gap: clamp(18px, 3vh, 32px);
 }
 
-.hero-showcase { width: 100%; }
+.hero-light-ui .hero-showcase { width: 100%; }
+
+/* Banner proportions matched to the reference: ~88% of the screen width with
+   a wide 1664 : 427 card (≈3.9 : 1). */
+.hero-light-ui .hero-banner {
+  width: 88vw;
+  max-width: none;
+  margin-left: calc(50% - 44vw);
+}
 
 .hero-light-ui .glass-strip-title {
   color: var(--ink);
@@ -3416,45 +3424,58 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 /* The banner takes the full showcase width in this layout. */
 .hero-light-ui .hero-banner { max-width: none; }
 
-/* Match the frame to the uploaded banner artwork (1344 × 617) so the whole
-   picture is visible at its natural proportions. */
+/* Wide reference-shaped card with the white mat and soft shadow. */
 .hero-light-ui .hero-banner-frame {
   height: auto;
-  aspect-ratio: 1344 / 617;
-  border-radius: 18px;
-  border: 1px solid rgba(31, 28, 26, 0.08);
-  background: rgba(255, 255, 255, 0.55);
-  box-shadow: 0 24px 60px rgba(85, 48, 62, 0.14);
+  aspect-ratio: 1664 / 427;
+  border-radius: 14px;
+  border: 10px solid #FFFFFF;
+  background: #FFFFFF;
+  box-shadow: 0 20px 50px rgba(85, 48, 62, 0.16);
 }
 
-/* Show the complete artwork; the blurred copy fills the few letterboxed
-   pixels of the slightly shorter sale/wedding banners. */
-.hero-light-ui .hero-banner-blur {
-  opacity: 1;
-  filter: blur(24px) brightness(0.98) saturate(1);
-}
-.hero-light-ui .hero-banner-slide img { object-fit: contain; }
+/* The wide card crops the artwork, so the blurred copy is no longer needed. */
+.hero-light-ui .hero-banner-blur { display: none; }
+.hero-light-ui .hero-banner-slide img { object-fit: cover; }
 
 .hero-light-ui .hero-banner-arrow {
   opacity: 1;
-  background: rgba(255, 255, 255, 0.86);
-  border-color: rgba(31, 28, 26, 0.12);
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(31, 28, 26, 0.1);
   color: var(--ink);
   box-shadow: 0 8px 22px rgba(31, 28, 26, 0.14);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
+.hero-light-ui .hero-banner-prev { left: 16px; }
+.hero-light-ui .hero-banner-next { right: 16px; }
 .hero-light-ui .hero-banner-arrow:hover {
   background: #FFFFFF;
   color: var(--ink);
 }
-.hero-light-ui .hero-banner-dots { margin-top: 10px; }
-.hero-light-ui .hero-banner-dot {
-  border-color: rgba(31, 28, 26, 0.35);
-  background: rgba(31, 28, 26, 0.12);
+
+/* Round dots: dark active, dusty rose for the rest. */
+.hero-light-ui .hero-banner-dots {
+  gap: 9px;
+  margin-top: 14px;
 }
-.hero-light-ui .hero-banner-dot.is-active { background: var(--ink); }
-.hero-light-ui .hero-banner-dot:hover { background: rgba(31, 28, 26, 0.4); }
+.hero-light-ui .hero-banner-dot {
+  width: 7px;
+  height: 7px;
+  border: none;
+  background: #C2827A;
+  opacity: 0.6;
+  transition: opacity 0.3s ease, background 0.3s ease, width 0.3s ease;
+}
+.hero-light-ui .hero-banner-dot.is-active {
+  width: 7px;
+  background: var(--ink);
+  opacity: 1;
+}
+.hero-light-ui .hero-banner-dot:hover {
+  opacity: 1;
+  background: #A96660;
+}
 
 .hero-lower {
   display: flex;
@@ -3565,4 +3586,14 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
   .hero-light-ui .enter-ring-btn { width: 84px; height: 84px; }
   .hero-light-ui .enter-ring-center { width: 30px; height: 30px; }
   .hero-sparkle { display: none; }
+}
+
+/* On narrow phones the reference-shaped card would be too short to read,
+   so it falls back to the artwork's own proportions. */
+@media (max-width: 600px) {
+  .hero-light-ui .hero-banner {
+    width: 100%;
+    margin-left: 0;
+  }
+  .hero-light-ui .hero-banner-frame { aspect-ratio: 1344 / 617; }
 }
