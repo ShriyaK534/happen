@@ -32,33 +32,6 @@ const FANNED_CARDS = [
   }
 ];
 
-/* Faint botanical line art that gives the light hero its airy texture.
-   Drawn inline so it costs no extra image download. */
-function FloralLineArt({ className }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 220 220"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="0.9"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <g transform="translate(110 92)">
-        {[0, 60, 120, 180, 240, 300].map((deg) => (
-          <ellipse key={deg} cx="0" cy="-34" rx="19" ry="37" transform={`rotate(${deg})`} />
-        ))}
-        <circle r="9" />
-        <circle r="19" />
-      </g>
-      <path d="M110 148 C 100 170, 112 190, 104 214" />
-      <path d="M108 166 C 82 158, 66 174, 60 190 C 86 190, 101 180, 108 166 Z" />
-      <path d="M110 184 C 136 176, 151 192, 157 208 C 131 208, 116 198, 110 184 Z" />
-    </svg>
-  );
-}
-
 export default function PortalHero() {
   const [isBeyond, setIsBeyond] = useState(false);
 
@@ -113,11 +86,7 @@ export default function PortalHero() {
 
       {/* STATE 1 — Light editorial hero */}
       <div className="portal-layer floral-layer hero-light-layer" aria-hidden={isBeyond}>
-        <div className="hero-light-bg" aria-hidden="true">
-          <FloralLineArt className="hero-line-art hero-line-art-right" />
-          <FloralLineArt className="hero-line-art hero-line-art-left" />
-          <FloralLineArt className="hero-line-art hero-line-art-top" />
-        </div>
+        <div className="hero-light-bg" aria-hidden="true" />
 
         <div className="floral-ui hero-light-ui">
           {/* Banner showcase on top */}
@@ -182,15 +151,6 @@ export default function PortalHero() {
             </div>
           </div>
         </div>
-
-        <span className="hero-sparkle" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path
-              d="M12 0C12.9 6.8 17.2 11.1 24 12c-6.8.9-11.1 5.2-12 12-.9-6.8-5.2-11.1-12-12C6.8 11.1 11.1 6.8 12 0Z"
-              fill="currentColor"
-            />
-          </svg>
-        </span>
 
         <button type="button" className="hero-scroll-pill" onClick={scrollPastHero}>
           <span>Scroll Down</span>
