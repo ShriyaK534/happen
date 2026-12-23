@@ -634,6 +634,9 @@
   backdrop-filter: blur(7px);
   display: flex;
   align-items: center;
+  /* Fall back to top alignment on very short screens instead of clipping
+     the top of a tall dialog. */
+  align-items: safe center;
   justify-content: center;
   padding: 22px;
   overflow-y: auto;

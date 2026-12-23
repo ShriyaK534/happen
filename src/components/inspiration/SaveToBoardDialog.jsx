@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { X, Plus, FolderHeart, Check, AlertCircle } from "lucide-react";
 
 /**
@@ -31,6 +32,16 @@ export default function SaveToBoardDialog({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  // Lock background scrolling while the dialog is open, restoring whatever
+  // the previous value was (another modal may already have locked it).
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, []);
+
   const submit = async (e) => {
     e?.preventDefault?.();
     if (busy || done) return;
@@ -62,7 +73,9 @@ export default function SaveToBoardDialog({
     }
   };
 
-  return (
+  // Rendered at the document root: the page-enter transform on <main> would
+  // otherwise become the containing block for position: fixed.
+  return createPortal(
     <div className="insp-modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
       <div className="insp-modal card" role="dialog" aria-modal="true" aria-label="Save to moodboard">
         <button type="button" className="insp-modal-close" onClick={onClose} aria-label="Close">
@@ -157,6 +170,7 @@ export default function SaveToBoardDialog({
           </form>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
