@@ -3388,11 +3388,11 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 
 .hero-light-ui .hero-showcase { width: 100%; }
 
-/* Reference proportions: ~88% of the screen, centered. */
+/* Near full-bleed: ~96% of the screen with a very small gap left and right. */
 .hero-light-ui .hero-banner {
-  width: 88vw;
+  width: 96vw;
   max-width: none;
-  margin-left: calc(50% - 44vw);
+  margin-left: calc(50% - 48vw);
 }
 
 .hero-light-ui .glass-strip-title {
@@ -3409,7 +3409,9 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
    and the artwork filling it edge to edge. */
 .hero-light-ui .hero-banner-frame {
   height: auto;
-  aspect-ratio: 1664 / 427;
+  /* Matches the elongated banners (1800x590 / 2172x724 ≈ 3:1) so the
+     whole artwork fits edge to edge with no crop and no letterbox. */
+  aspect-ratio: 1800 / 590;
   border-radius: 16px;
   border: 8px solid #FFFFFF;
   background: #FFFFFF;
@@ -3527,7 +3529,8 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 .hero-light-ui .enter-ring-btn {
   width: 96px;
   height: 96px;
-  background: rgba(255, 255, 255, 0.92);
+  /* Solid white so the sparkle behind it never shows through. */
+  background: #FFFFFF;
   border: 1px solid rgba(31, 28, 26, 0.14);
   box-shadow: 0 16px 40px rgba(85, 48, 62, 0.18);
 }

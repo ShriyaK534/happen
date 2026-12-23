@@ -120,6 +120,16 @@ export default function PortalHero() {
             </div>
 
             <div className="hero-portal-gap">
+              {/* Four-pointed sparkle tucked behind the Enter button so the
+                  arrow sits on top of it and it stays hidden. */}
+              <span className="hero-sparkle" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M12 0C12.9 6.8 17.2 11.1 24 12c-6.8.9-11.1 5.2-12 12-.9-6.8-5.2-11.1-12-12C6.8 11.1 11.1 6.8 12 0Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </span>
               <button
                 type="button"
                 className="enter-ring-btn"
