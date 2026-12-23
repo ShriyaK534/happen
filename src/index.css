@@ -342,6 +342,54 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 }
 .nav-emblem:hover { transform: scale(1.04); }
 
+/* HAPPEN Lives wordmark (typographic recreation) */
+.nav-wordmark {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 0.82;
+  padding-top: 6px;
+}
+.nav-wordmark::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 42%;
+  width: 36%;
+  height: 10px;
+  border-top: 1px solid currentColor;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  opacity: 0.8;
+}
+.nav-wordmark-main {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 400;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-indent: 0.09em;
+}
+.nav-wordmark-script {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 3px;
+  margin-top: -7px;
+  margin-right: -2px;
+  padding-left: 26px;
+  font-family: "Great Vibes", "Segoe Script", cursive;
+  font-size: 21px;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  transform: rotate(-3deg);
+}
+.nav-wordmark-star {
+  font-size: 8px;
+  line-height: 1;
+  margin-top: 1px;
+}
+
 .nav-mobile-toggle {
   display: none;
   background: none;
@@ -3086,7 +3134,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 /* ==========================================================================
    Navbar refinements — minimal left/right clusters, logout, drawer tools
    ========================================================================== */
-.nav-emblem span {
+.nav-emblem > span:not(.nav-wordmark) {
   font-family: var(--font-display);
   font-size: 20px;
   letter-spacing: 0.16em;

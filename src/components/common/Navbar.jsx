@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X, Search, ShoppingBag, User, Trash2 } from "lucide-react";
-import BrandMark from "./BrandMark";
 import { getCategoryBySlug } from "../../data/categories";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
@@ -21,6 +20,19 @@ const NAV_LEFT = [
 ];
 
 const isAdminRole = (r) => r === "admin" || r === "organizer";
+
+/* HAPPEN Lives wordmark recreated with type (no image asset needed). */
+function Wordmark() {
+  return (
+    <span className="nav-wordmark" aria-hidden="true">
+      <span className="nav-wordmark-main">Happen</span>
+      <span className="nav-wordmark-script">
+        lives
+        <span className="nav-wordmark-star">✦</span>
+      </span>
+    </span>
+  );
+}
 
 export default function Navbar() {
   const { pathname } = useLocation();
@@ -316,9 +328,8 @@ export default function Navbar() {
       <header className={`navbar ${useHeroStyle ? "nav-hero" : "nav-solid"}`}>
         <div className="container nav-inner">
           <div className="nav-cluster nav-cluster-left">
-            <Link to="/" className="nav-emblem" aria-label="HAPPEN Home">
-              <BrandMark size={24} />
-              <span>Happen</span>
+            <Link to="/" className="nav-emblem" aria-label="HAPPEN Lives Home">
+              <Wordmark />
             </Link>
 
             <nav className="nav-group-left" aria-label="Primary Left Navigation">
@@ -405,9 +416,8 @@ export default function Navbar() {
           >
             <X size={20} />
           </button>
-          <Link to="/" className="nav-emblem drawer-emblem" aria-label="HAPPEN Home">
-            <BrandMark size={24} />
-            <span>Happen</span>
+          <Link to="/" className="nav-emblem drawer-emblem" aria-label="HAPPEN Lives Home">
+            <Wordmark />
           </Link>
 
           <NavLink to="/" end>Home</NavLink>
