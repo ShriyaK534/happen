@@ -2,24 +2,22 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
 
 /**
- * BannerCarousel — compact carousel for the hero's right strip
- * ("Get Your Dream Event"). Shows the three uploaded banners with
- * next/prev navigation, auto-rotation and dot indicators.
+ * BannerCarousel — carousel for the hero showcase ("Your Dream Event").
+ * Shows the uploaded banners with next/prev navigation, auto-rotation and
+ * dot indicators.
  *
- * Original files from public/images, used exactly as provided:
- *   CHIRSTMAS BANNER.png  1344×617
- *   SALE BANNER.png       1344×577
- *   WEEDING BANNER.png    1344×579
+ * Files live in public/images:
+ *   CHIRSTMAS BANNER.png
+ *   SALE BANNER.png
+ *   WEEDING BANNER.png
  *
- * Slides use `object-fit: contain` over a blurred copy of the same image,
- * so the slightly different heights never crop or distort the artwork.
+ * The hero frame has a fixed wide shape; slides stretch to fill it so the
+ * whole banner is visible with no empty space.
  */
 const BANNERS = [
-  // `position` keeps each banner's headline readable when the wide hero frame
-  // crops the artwork (object-fit: cover).
-  { id: "christmas", src: "/images/CHIRSTMAS%20BANNER.png", alt: "Christmas Banner", position: "center 55%" },
-  { id: "sale", src: "/images/SALE%20BANNER.png", alt: "Sale Banner", position: "center 78%" },
-  { id: "wedding", src: "/images/WEEDING%20BANNER.png", alt: "Wedding Banner", position: "center 48%" }
+  { id: "christmas", src: "/images/CHIRSTMAS%20BANNER.png", alt: "Christmas Banner" },
+  { id: "sale", src: "/images/SALE%20BANNER.png", alt: "Sale Banner" },
+  { id: "wedding", src: "/images/WEEDING%20BANNER.png", alt: "Wedding Banner" }
 ];
 
 const AUTO_DELAY = 5000;
@@ -133,7 +131,6 @@ export default function BannerCarousel() {
                       alt={b.alt}
                       loading={i === 0 ? "eager" : "lazy"}
                       decoding="async"
-                      style={b.position ? { objectPosition: b.position } : undefined}
                       onError={() => markFailed(b.id)}
                     />
                   </>
