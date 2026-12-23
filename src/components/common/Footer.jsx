@@ -62,7 +62,7 @@ export default function Footer() {
             textAlign: "center"
           }}
         >
-          © 2026 HAPPEN — Frontend demonstration. Bookings, auth, and event plan generation are simulated locally.
+          © 2026 HAPPEN
         </p>
       </div>
     </footer>
