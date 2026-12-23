@@ -1241,6 +1241,8 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
   padding: clamp(56px, 7vw, 88px) 0;
   position: relative;
   overflow: hidden;
+  border-radius: 10px;
+  border: white;
 }
 .inner-hero-banner::after {
   content: "";
@@ -3406,12 +3408,11 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 
 .hero-light-ui .hero-showcase { width: 100%; }
 
-/* Nearly the full screen width, with just a small gutter on each side. The
-   frame ratio is read from the actual artwork in BannerCarousel. */
+/* Reference proportions: ~88% of the screen, centered. */
 .hero-light-ui .hero-banner {
-  width: calc(100vw - 32px);
+  width: 88vw;
   max-width: none;
-  margin-left: calc(50% - 50vw + 16px);
+  margin-left: calc(50% - 44vw);
 }
 
 .hero-light-ui .glass-strip-title {
@@ -3424,19 +3425,20 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 /* The banner takes the full showcase width in this layout. */
 .hero-light-ui .hero-banner { max-width: none; }
 
-/* Wide card with a soft shadow. No white mat: the artwork fills it. */
+/* Reference-style card: thin white mat, rounded corners, soft shadow,
+   and the artwork filling it edge to edge. */
 .hero-light-ui .hero-banner-frame {
   height: auto;
   aspect-ratio: 1664 / 427;
-  border-radius: 14px;
-  border: none;
-  background: transparent;
-  box-shadow: 0 20px 50px rgba(85, 48, 62, 0.16);
+  border-radius: 16px;
+  border: 8px solid #FFFFFF;
+  background: #FFFFFF;
+  box-shadow: 0 18px 46px rgba(85, 48, 62, 0.16);
 }
 
-/* Stretch the artwork to the card: no empty space, every word stays visible. */
+/* Cover the card completely: no blank edges and no distortion. */
 .hero-light-ui .hero-banner-blur { display: none; }
-.hero-light-ui .hero-banner-slide img { object-fit: fill; }
+.hero-light-ui .hero-banner-slide img { object-fit: cover; }
 
 .hero-light-ui .hero-banner-arrow {
   opacity: 1;

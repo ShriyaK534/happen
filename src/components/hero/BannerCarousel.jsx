@@ -15,9 +15,11 @@ import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
  * whole banner is visible with no empty space.
  */
 const BANNERS = [
-  { id: "christmas", src: "/images/CHIRSTMAS%20BANNER.png", alt: "Christmas Banner" },
-  { id: "sale", src: "/images/SALE%20BANNER.png", alt: "Sale Banner" },
-  { id: "wedding", src: "/images/WEEDING%20BANNER.png", alt: "Wedding Banner" }
+  // `position` keeps each banner's headline in view if the wide card
+  // has to crop the artwork.
+  { id: "christmas", src: "/images/CHIRSTMAS%20BANNER.png", alt: "Christmas Banner", position: "center 55%" },
+  { id: "sale", src: "/images/SALE%20BANNER.png", alt: "Sale Banner", position: "center 78%" },
+  { id: "wedding", src: "/images/WEEDING%20BANNER.png", alt: "Wedding Banner", position: "center 48%" }
 ];
 
 const AUTO_DELAY = 5000;
@@ -131,6 +133,7 @@ export default function BannerCarousel() {
                       alt={b.alt}
                       loading={i === 0 ? "eager" : "lazy"}
                       decoding="async"
+                      style={b.position ? { objectPosition: b.position } : undefined}
                       onError={() => markFailed(b.id)}
                     />
                   </>
